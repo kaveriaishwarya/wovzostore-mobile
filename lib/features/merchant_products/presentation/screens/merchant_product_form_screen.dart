@@ -10,6 +10,8 @@ import '../bloc/merchant_product_form_state.dart';
 import '../../data/models/create_product_request_model.dart';
 import '../../data/models/update_product_request_model.dart';
 import '../widgets/variant_editor_tile.dart';
+import '../widgets/category_form_dialog.dart';
+import '../widgets/brand_form_dialog.dart';
 
 class MerchantProductFormScreen extends StatefulWidget {
   final ProductModel? existingProduct;
@@ -236,23 +238,71 @@ class _MerchantProductFormScreenState extends State<MerchantProductFormScreen> {
                             validator: (val) => val == null || val.isEmpty ? 'Required' : null,
                           ),
                           const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedCategoryId,
-                            decoration: const InputDecoration(labelText: 'Category *', border: OutlineInputBorder()),
-                            items: _categories.map((c) {
-                              return DropdownMenuItem(value: c.id, child: Text(c.name));
-                            }).toList(),
-                            onChanged: (val) => setState(() => _selectedCategoryId = val),
-                            validator: (val) => val == null ? 'Please select a category' : null,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: _selectedCategoryId,
+                                  decoration: const InputDecoration(labelText: 'Category *', border: OutlineInputBorder()),
+                                  items: _categories.map((c) {
+                                    return DropdownMenuItem(value: c.id, child: Text(c.name));
+                                  }).toList(),
+                                  onChanged: (val) => setState(() => _selectedCategoryId = val),
+                                  validator: (val) => val == null ? 'Please select a category' : null,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.add_circle_outline),
+                                tooltip: 'Add New Category',
+                                onPressed: () async {
+                                  final newCategory = await showDialog<CategoryModel>(
+                                    context: context,
+                                    builder: (_) => const CategoryFormDialog(),
+                                  );
+                                  if (newCategory != null) {
+                                    setState(() {
+                                      _categories.add(newCategory);
+                                      _selectedCategoryId = newCategory.id;
+                                    });
+                                  }
+                                },
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 12),
-                          DropdownButtonFormField<String>(
-                            initialValue: _selectedBrandId,
-                            decoration: const InputDecoration(labelText: 'Brand (Optional)', border: OutlineInputBorder()),
-                            items: _brands.map((b) {
-                              return DropdownMenuItem(value: b.id, child: Text(b.name));
-                            }).toList(),
-                            onChanged: (val) => setState(() => _selectedBrandId = val),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: _selectedBrandId,
+                                  decoration: const InputDecoration(labelText: 'Brand (Optional)', border: OutlineInputBorder()),
+                                  items: _brands.map((b) {
+                                    return DropdownMenuItem(value: b.id, child: Text(b.name));
+                                  }).toList(),
+                                  onChanged: (val) => setState(() => _selectedBrandId = val),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              IconButton(
+                                icon: const Icon(Icons.add_circle_outline),
+                                tooltip: 'Add New Brand',
+                                onPressed: () async {
+                                  final newBrand = await showDialog<BrandModel>(
+                                    context: context,
+                                    builder: (_) => const BrandFormDialog(),
+                                  );
+                                  if (newBrand != null) {
+                                    setState(() {
+                                      _brands.add(newBrand);
+                                      _selectedBrandId = newBrand.id;
+                                    });
+                                  }
+                                },
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 12),
                           TextFormField(

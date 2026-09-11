@@ -35,6 +35,17 @@ class MockCatalogRepository implements CatalogRepository {
     if (getBySlugShouldFail) throw const ApiNotFoundException(message: 'Product not found.');
     return ProductModel(id: 'p_slug', name: 'Slug Product', slug: slug, categoryId: 'c1', status: 1, basePrice: 99.0, isActive: true, isFeatured: false);
   }
+
+  @override Future<CategoryModel> createCategory(Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<CategoryModel> updateCategory(String id, Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<void> deleteCategory(String id) => throw UnimplementedError();
+  @override Future<void> activateCategory(String id) => throw UnimplementedError();
+  @override Future<void> deactivateCategory(String id) => throw UnimplementedError();
+  @override Future<BrandModel> createBrand(Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<BrandModel> updateBrand(String id, Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<void> deleteBrand(String id) => throw UnimplementedError();
+  @override Future<void> activateBrand(String id) => throw UnimplementedError();
+  @override Future<void> deactivateBrand(String id) => throw UnimplementedError();
 }
 
 void main() {
@@ -95,3 +106,6 @@ void main() {
     });
   });
 }
+
+
+

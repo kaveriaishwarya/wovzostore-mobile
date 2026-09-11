@@ -92,4 +92,93 @@ class CatalogRepositoryImpl implements CatalogRepository {
       throw ApiException.fromDioException(e);
     }
   }
+  @override
+  Future<CategoryModel> createCategory(Map<String, dynamic> data) async {
+    try {
+      return await _remoteDataSource.createCategory(data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<CategoryModel> updateCategory(String id, Map<String, dynamic> data) async {
+    try {
+      return await _remoteDataSource.updateCategory(id, data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
+    try {
+      await _remoteDataSource.deleteCategory(id);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<void> activateCategory(String id) async {
+    try {
+      await _remoteDataSource.activateCategory(id);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<void> deactivateCategory(String id) async {
+    try {
+      await _remoteDataSource.deactivateCategory(id);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<BrandModel> createBrand(Map<String, dynamic> data) async {
+    try {
+      return await _remoteDataSource.createBrand(data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<BrandModel> updateBrand(String id, Map<String, dynamic> data) async {
+    try {
+      return await _remoteDataSource.updateBrand(id, data);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<void> deleteBrand(String id) async {
+    try {
+      await _remoteDataSource.deleteBrand(id);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<void> activateBrand(String id) async {
+    try {
+      await _remoteDataSource.activateBrand(id);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
+
+  @override
+  Future<void> deactivateBrand(String id) async {
+    try {
+      await _remoteDataSource.deactivateBrand(id);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    }
+  }
 }

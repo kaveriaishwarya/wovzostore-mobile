@@ -21,6 +21,17 @@ abstract class CatalogRemoteDataSource {
   });
   Future<ProductModel> getProductById(String id);
   Future<ProductModel> getProductBySlug(String slug);
+  Future<CategoryModel> createCategory(Map<String, dynamic> data);
+  Future<CategoryModel> updateCategory(String id, Map<String, dynamic> data);
+  Future<void> deleteCategory(String id);
+  Future<void> activateCategory(String id);
+  Future<void> deactivateCategory(String id);
+
+  Future<BrandModel> createBrand(Map<String, dynamic> data);
+  Future<BrandModel> updateBrand(String id, Map<String, dynamic> data);
+  Future<void> deleteBrand(String id);
+  Future<void> activateBrand(String id);
+  Future<void> deactivateBrand(String id);
 }
 
 class CatalogRemoteDataSourceImpl implements CatalogRemoteDataSource {
@@ -115,5 +126,58 @@ class CatalogRemoteDataSourceImpl implements CatalogRemoteDataSource {
   Future<ProductModel> getProductBySlug(String slug) async {
     final response = await _dio.get('/api/v1/catalog/products/slug/$slug');
     return ProductModel.fromJson(response.data as Map<String, dynamic>);
+  }
+  @override
+  Future<CategoryModel> createCategory(Map<String, dynamic> data) async {
+    final response = await _dio.post('/api/v1/catalog/categories', data: data);
+    return CategoryModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<CategoryModel> updateCategory(String id, Map<String, dynamic> data) async {
+    final response = await _dio.put('/api/v1/catalog/categories/$id', data: data);
+    return CategoryModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> deleteCategory(String id) async {
+    await _dio.delete('/api/v1/catalog/categories/$id');
+  }
+
+  @override
+  Future<void> activateCategory(String id) async {
+    await _dio.post('/api/v1/catalog/categories/$id/activate');
+  }
+
+  @override
+  Future<void> deactivateCategory(String id) async {
+    await _dio.post('/api/v1/catalog/categories/$id/deactivate');
+  }
+
+  @override
+  Future<BrandModel> createBrand(Map<String, dynamic> data) async {
+    final response = await _dio.post('/api/v1/catalog/brands', data: data);
+    return BrandModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<BrandModel> updateBrand(String id, Map<String, dynamic> data) async {
+    final response = await _dio.put('/api/v1/catalog/brands/$id', data: data);
+    return BrandModel.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> deleteBrand(String id) async {
+    await _dio.delete('/api/v1/catalog/brands/$id');
+  }
+
+  @override
+  Future<void> activateBrand(String id) async {
+    await _dio.post('/api/v1/catalog/brands/$id/activate');
+  }
+
+  @override
+  Future<void> deactivateBrand(String id) async {
+    await _dio.post('/api/v1/catalog/brands/$id/deactivate');
   }
 }

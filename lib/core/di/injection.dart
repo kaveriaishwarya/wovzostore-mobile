@@ -46,6 +46,8 @@ import '../../features/merchant_products/data/datasources/merchant_product_remot
 import '../../features/merchant_products/data/repositories/merchant_product_repository_impl.dart';
 import '../../features/merchant_products/domain/repositories/merchant_product_repository.dart';
 import '../../features/merchant_products/presentation/bloc/merchant_product_form_cubit.dart';
+import '../../features/merchant_products/presentation/bloc/merchant_category_form_cubit.dart';
+import '../../features/merchant_products/presentation/bloc/merchant_brand_form_cubit.dart';
 import '../../features/merchant_products/presentation/bloc/merchant_stock_cubit.dart';
 
 import '../../features/merchant_orders/data/datasources/merchant_order_remote_datasource.dart';
@@ -393,6 +395,18 @@ void setupMerchantProductsInjection({Dio? dioInstance}) {
     );
   }
 
+  if (!sl.isRegistered<MerchantCategoryFormCubit>()) {
+    sl.registerFactory<MerchantCategoryFormCubit>(
+      () => MerchantCategoryFormCubit(repository: sl<CatalogRepository>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantBrandFormCubit>()) {
+    sl.registerFactory<MerchantBrandFormCubit>(
+      () => MerchantBrandFormCubit(repository: sl<CatalogRepository>()),
+    );
+  }
+
   if (!sl.isRegistered<MerchantStockCubit>()) {
     sl.registerFactory<MerchantStockCubit>(
       () => MerchantStockCubit(repository: sl<MerchantProductRepository>()),
@@ -626,3 +640,5 @@ void setupCustomerOnboardingInjection({Dio? dioInstance}) {
     );
   }
 }
+
+

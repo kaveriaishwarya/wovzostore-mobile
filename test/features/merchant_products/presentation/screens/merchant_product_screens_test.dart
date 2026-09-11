@@ -57,6 +57,16 @@ class MockCatalogRepository implements CatalogRepository {
   Future<ProductModel> getProductById(String id) async => throw UnimplementedError();
   @override
   Future<ProductModel> getProductBySlug(String slug) async => throw UnimplementedError();
+  @override Future<CategoryModel> createCategory(Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<CategoryModel> updateCategory(String id, Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<void> deleteCategory(String id) => throw UnimplementedError();
+  @override Future<void> activateCategory(String id) => throw UnimplementedError();
+  @override Future<void> deactivateCategory(String id) => throw UnimplementedError();
+  @override Future<BrandModel> createBrand(Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<BrandModel> updateBrand(String id, Map<String, dynamic> data) => throw UnimplementedError();
+  @override Future<void> deleteBrand(String id) => throw UnimplementedError();
+  @override Future<void> activateBrand(String id) => throw UnimplementedError();
+  @override Future<void> deactivateBrand(String id) => throw UnimplementedError();
 }
 
 class MockMerchantProductRepository implements MerchantProductRepository {
@@ -184,3 +194,4 @@ void main() {
     });
   });
 }
+
