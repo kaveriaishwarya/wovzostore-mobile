@@ -310,12 +310,7 @@ class MerchantOrderDetailScreen extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: isUpdating
                 ? null
-                : () => handleAction(() => _showActionDialog(
-                      context,
-                      'Receive Return (${ret.returnNumber})',
-                      false,
-                      (tracking) => cubit.receiveCanonicalReturn(ret.id, trackingNumber: tracking),
-                    )),
+                : () => handleAction(() => cubit.receiveCanonicalReturn(ret.id, trackingNumber: null)),
             icon: const Icon(Icons.check_circle_outline),
             label: Text('Receive Return ${ret.returnNumber}'),
           ),
