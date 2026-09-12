@@ -1,3 +1,4 @@
+import '../../data/models/return_summary_model.dart';
 import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 import '../../data/models/order_model.dart';
@@ -11,6 +12,7 @@ class MerchantOrderDetailState extends Equatable {
   final bool isInvoiceLoading;
   final Uint8List? invoiceBytes;
   final String? invoiceError;
+  final List<ReturnSummaryModel> returnRequests;
 
   const MerchantOrderDetailState({
     this.status = MerchantOrderDetailStatus.initial,
@@ -19,6 +21,7 @@ class MerchantOrderDetailState extends Equatable {
     this.isInvoiceLoading = false,
     this.invoiceBytes,
     this.invoiceError,
+    this.returnRequests = const [],
   });
 
   bool get isLoading => status == MerchantOrderDetailStatus.loading;
@@ -34,6 +37,7 @@ class MerchantOrderDetailState extends Equatable {
     Uint8List? invoiceBytes,
     bool clearInvoiceBytes = false,
     String? invoiceError,
+    List<ReturnSummaryModel>? returnRequests,
   }) {
     return MerchantOrderDetailState(
       status: status ?? this.status,
@@ -42,6 +46,7 @@ class MerchantOrderDetailState extends Equatable {
       isInvoiceLoading: isInvoiceLoading ?? this.isInvoiceLoading,
       invoiceBytes: clearInvoiceBytes ? null : (invoiceBytes ?? this.invoiceBytes),
       invoiceError: invoiceError,
+      returnRequests: returnRequests ?? this.returnRequests,
     );
   }
 
@@ -53,5 +58,7 @@ class MerchantOrderDetailState extends Equatable {
         isInvoiceLoading,
         invoiceBytes,
         invoiceError,
+        returnRequests,
       ];
 }
+

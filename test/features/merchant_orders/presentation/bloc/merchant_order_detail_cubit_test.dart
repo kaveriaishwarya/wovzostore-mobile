@@ -1,3 +1,4 @@
+import 'package:wovzo_mobile/features/merchant_orders/data/models/return_summary_model.dart';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wovzo_mobile/core/network/api_exception.dart';
@@ -64,6 +65,34 @@ class MockDetailMerchantOrderRepository implements MerchantOrderRepository {
 
   @override
   Future<PagedResult<OrderListModel>> getOrders({int page = 1, int pageSize = 20, int? status, String? search, String? sortBy, String? sortDirection}) => throw UnimplementedError();
+    bool failReturns = false;
+  final sampleReturns = [
+    ReturnSummaryModel(
+      id: 'ret-1',
+      returnNumber: 'RET-001',
+      orderId: 'ord-123',
+      customerId: 'cust-1',
+      returnStatus: ReturnStatus.returnRequested,
+      refundStatus: RefundStatus.notInitiated,
+      requestedAtUtc: DateTime(2026, 8, 29),
+    )
+  ];
+
+  @override
+  Future<List<ReturnSummaryModel>> getReturnsForOrder(String orderId) async {
+    if (failReturns) throw const ApiServerException(message: 'Failed returns');
+    return sampleReturns;
+  }
+
+  @override
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes}) async {
+    if (shouldFail) throw const ApiServerException(message: 'Failed to approve return');
+  }
+
+  @override
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber}) async {
+    if (shouldFail) throw const ApiServerException(message: 'Failed to receive return');
+  }
   @override
   Future<OrderModel> getOrderByOrderNumber(String orderNumber) => throw UnimplementedError();
   @override
@@ -163,5 +192,44 @@ void main() {
       expect(states[1].isInvoiceLoading, false);
       expect(states[1].invoiceError, 'Failed to fetch invoice');
     });
+
+    test('loadOrder handles return request fetch success', () async {
+      await cubit.loadOrder('ord-123');
+      await Future.delayed(Duration.zero);
+      expect(cubit.state.returnRequests.length, 1);
+      expect(cubit.state.returnRequests.first.id, 'ret-1');
+    });
+
+    test('loadOrder handles return request fetch failure gracefully', () async {
+      repository.failReturns = true;
+      await cubit.loadOrder('ord-123');
+      await Future.delayed(Duration.zero);
+      expect(cubit.state.status, MerchantOrderDetailStatus.success);
+      expect(cubit.state.order?.id, 'ord-123');
+      expect(cubit.state.returnRequests.isEmpty, true);
+    });
+
+    test('approveCanonicalReturn emits updating then success and reloads', () async {
+      await cubit.loadOrder('ord-123');
+      await Future.delayed(Duration.zero);
+      
+      final states = <MerchantOrderDetailState>[];
+      cubit.stream.listen(states.add);
+
+      await cubit.approveCanonicalReturn('ret-1');
+      await Future.delayed(Duration.zero);
+
+      expect(states.any((s) => s.status == MerchantOrderDetailStatus.updating), true);
+      expect(states.last.status, MerchantOrderDetailStatus.success);
+    });
+
+    test('receiveCanonicalReturn handles error', () async {
+      repository.shouldFail = true;
+      await cubit.receiveCanonicalReturn('ret-1');
+      await Future.delayed(Duration.zero);
+      expect(cubit.state.status, MerchantOrderDetailStatus.error);
+      expect(cubit.state.errorMessage, 'Failed to receive return');
+    });
   });
 }
+

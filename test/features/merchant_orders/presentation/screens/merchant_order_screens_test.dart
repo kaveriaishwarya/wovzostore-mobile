@@ -1,3 +1,4 @@
+import 'package:wovzo_mobile/features/merchant_orders/data/models/return_summary_model.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -115,6 +116,12 @@ class MockUIOrdersRepository implements MerchantOrderRepository {
   Future<OrderModel> approveReturn(String orderId, {String? comment, String? adminId}) async => sampleOrder;
   @override
   Future<OrderModel> completeReturn(String orderId, {String? comment, String? adminId}) async => sampleOrder;
+  @override
+  Future<List<ReturnSummaryModel>> getReturnsForOrder(String orderId) async => [];
+  @override
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes}) async {}
+  @override
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber}) async {}
 
   @override
   Future<Uint8List> getInvoice(String orderId) async {
@@ -199,3 +206,6 @@ void main() {
     });
   });
 }
+
+
+

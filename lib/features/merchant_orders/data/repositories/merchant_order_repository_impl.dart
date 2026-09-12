@@ -1,3 +1,4 @@
+import '../models/return_summary_model.dart';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import '../../../../core/network/api_exception.dart';
@@ -101,5 +102,22 @@ class MerchantOrderRepositoryImpl implements MerchantOrderRepository {
   @override
   Future<Uint8List> getInvoice(String orderId) {
     return _guard(() => _remoteDataSource.fetchOrderInvoice(orderId));
+  }
+  @override
+  Future<List<ReturnSummaryModel>> getReturnsForOrder(String orderId) {
+    return _guard(() async {
+      final data = await _remoteDataSource.getReturnsForOrder(orderId);
+      return data.map((json) => ReturnSummaryModel.fromJson(json)).toList();
+    });
+  }
+
+  @override
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes}) {
+    return _guard(() => _remoteDataSource.approveCanonicalReturn(returnRequestId, internalNotes: internalNotes));
+  }
+
+  @override
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber}) {
+    return _guard(() => _remoteDataSource.receiveCanonicalReturn(returnRequestId, trackingNumber: trackingNumber));
   }
 }

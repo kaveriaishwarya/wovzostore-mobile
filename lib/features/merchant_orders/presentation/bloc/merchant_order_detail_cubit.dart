@@ -1,3 +1,4 @@
+import '../../data/models/return_summary_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../domain/repositories/merchant_order_repository.dart';
@@ -12,12 +13,21 @@ class MerchantOrderDetailCubit extends Cubit<MerchantOrderDetailState> {
         super(const MerchantOrderDetailState());
 
   Future<void> loadOrder(String orderId) async {
-    emit(state.copyWith(status: MerchantOrderDetailStatus.loading));
+    emit(state.copyWith(status: MerchantOrderDetailStatus.loading, errorMessage: null));
     try {
       final order = await _repository.getOrderById(orderId);
+      
+      var returns = <ReturnSummaryModel>[];
+      try {
+        returns = await _repository.getReturnsForOrder(orderId);
+      } catch (_) {
+        // ignore return fetch errors to preserve main flow
+      }
+
       emit(state.copyWith(
         status: MerchantOrderDetailStatus.success,
         order: order,
+        returnRequests: returns,
       ));
     } on ApiException catch (e) {
       emit(state.copyWith(
@@ -116,4 +126,34 @@ class MerchantOrderDetailCubit extends Cubit<MerchantOrderDetailState> {
       _isFetchingInvoice = false;
     }
   }
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes}) async {
+    try {
+      emit(state.copyWith(status: MerchantOrderDetailStatus.updating, errorMessage: null));
+      await _repository.approveCanonicalReturn(returnRequestId, internalNotes: internalNotes);
+      if (state.order != null) {
+        await loadOrder(state.order!.id);
+      }
+    } catch (e) {
+      emit(state.copyWith(
+        status: MerchantOrderDetailStatus.error,
+        errorMessage: e.toString(),
+      ));
+    }
+  }
+
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber}) async {
+    try {
+      emit(state.copyWith(status: MerchantOrderDetailStatus.updating, errorMessage: null));
+      await _repository.receiveCanonicalReturn(returnRequestId, trackingNumber: trackingNumber);
+      if (state.order != null) {
+        await loadOrder(state.order!.id);
+      }
+    } catch (e) {
+      emit(state.copyWith(
+        status: MerchantOrderDetailStatus.error,
+        errorMessage: e.toString(),
+      ));
+    }
+  }
 }
+

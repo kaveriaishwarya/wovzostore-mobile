@@ -1,3 +1,4 @@
+import '../../data/models/return_summary_model.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -288,38 +289,38 @@ class MerchantOrderDetailScreen extends StatelessWidget {
       );
     }
 
-    if (status == 20) {
-      buttons.add(
-        ElevatedButton.icon(
-          onPressed: isUpdating
-              ? null
-              : () => handleAction(() => _showActionDialog(
-                    context,
-                    'Approve Return',
-                    false,
-                    (comment) => cubit.approveReturn(orderId, comment: comment),
-                  )),
-          icon: const Icon(Icons.assignment_return),
-          label: const Text('Approve Return'),
-        ),
-      );
-    }
-
-    if (status == 21) {
-      buttons.add(
-        ElevatedButton.icon(
-          onPressed: isUpdating
-              ? null
-              : () => handleAction(() => _showActionDialog(
-                    context,
-                    'Complete Return',
-                    false,
-                    (comment) => cubit.completeReturn(orderId, comment: comment),
-                  )),
-          icon: const Icon(Icons.check),
-          label: const Text('Complete Return'),
-        ),
-      );
+    for (final ret in cubit.state.returnRequests) {
+      if (ret.returnStatus == ReturnStatus.returnRequested) {
+        buttons.add(
+          ElevatedButton.icon(
+            onPressed: isUpdating
+                ? null
+                : () => handleAction(() => _showActionDialog(
+                      context,
+                      'Approve Return (${ret.returnNumber})',
+                      false,
+                      (notes) => cubit.approveCanonicalReturn(ret.id, internalNotes: notes),
+                    )),
+            icon: const Icon(Icons.assignment_return),
+            label: Text('Approve Return ${ret.returnNumber}'),
+          ),
+        );
+      } else if (ret.returnStatus == ReturnStatus.returnApproved) {
+        buttons.add(
+          ElevatedButton.icon(
+            onPressed: isUpdating
+                ? null
+                : () => handleAction(() => _showActionDialog(
+                      context,
+                      'Receive Return (${ret.returnNumber})',
+                      false,
+                      (tracking) => cubit.receiveCanonicalReturn(ret.id, trackingNumber: tracking),
+                    )),
+            icon: const Icon(Icons.check_circle_outline),
+            label: Text('Receive Return ${ret.returnNumber}'),
+          ),
+        );
+      }
     }
 
     if (buttons.isEmpty) return const SizedBox.shrink();
@@ -523,3 +524,4 @@ class MerchantOrderDetailScreen extends StatelessWidget {
     );
   }
 }
+

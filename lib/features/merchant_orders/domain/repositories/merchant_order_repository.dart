@@ -1,3 +1,4 @@
+import '../../data/models/return_summary_model.dart';
 import 'dart:typed_data';
 import '../../../analytics/data/models/paged_result_model.dart';
 import '../../data/models/order_list_model.dart';
@@ -27,4 +28,8 @@ abstract class MerchantOrderRepository {
   Future<OrderModel> cancelOrder(String orderId, String reason);
   Future<OrderModel> approveReturn(String orderId, {String? comment, String? adminId});
   Future<OrderModel> completeReturn(String orderId, {String? comment, String? adminId});
+  Future<List<ReturnSummaryModel>> getReturnsForOrder(String orderId);
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes});
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber});
 }
+

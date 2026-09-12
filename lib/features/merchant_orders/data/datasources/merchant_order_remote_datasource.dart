@@ -27,6 +27,9 @@ abstract class MerchantOrderRemoteDataSource {
   Future<OrderModel> cancelOrder(String orderId, String reason);
   Future<OrderModel> approveReturn(String orderId, {String? comment, String? adminId});
   Future<OrderModel> completeReturn(String orderId, {String? comment, String? adminId});
+  Future<List<dynamic>> getReturnsForOrder(String orderId);
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes});
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber});
 
   /// Fetches the tax invoice HTML for the given order.
   /// Returns raw bytes of the HTML file.
@@ -167,5 +170,26 @@ class MerchantOrderRemoteDataSourceImpl implements MerchantOrderRemoteDataSource
       options: Options(responseType: ResponseType.bytes),
     );
     return Uint8List.fromList(response.data as List<int>);
+  }
+  @override
+  Future<List<dynamic>> getReturnsForOrder(String orderId) async {
+    final response = await _dio.get('/api/v1/returns/order/$orderId');
+    return response.data as List<dynamic>;
+  }
+
+  @override
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes}) async {
+    await _dio.post(
+      '/api/v1/returns/$returnRequestId/approve',
+      data: internalNotes != null ? {'internalNotes': internalNotes} : {},
+    );
+  }
+
+  @override
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber}) async {
+    await _dio.post(
+      '/api/v1/returns/$returnRequestId/receive',
+      data: trackingNumber != null ? {'trackingNumber': trackingNumber} : {},
+    );
   }
 }

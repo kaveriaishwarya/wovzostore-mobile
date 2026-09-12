@@ -1,3 +1,4 @@
+import 'package:wovzo_mobile/features/merchant_orders/data/models/return_summary_model.dart';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wovzo_mobile/core/network/api_exception.dart';
@@ -69,6 +70,12 @@ class MockMerchantOrderRepository implements MerchantOrderRepository {
   Future<OrderModel> approveReturn(String orderId, {String? comment, String? adminId}) => throw UnimplementedError();
   @override
   Future<OrderModel> completeReturn(String orderId, {String? comment, String? adminId}) => throw UnimplementedError();
+  @override
+  Future<List<ReturnSummaryModel>> getReturnsForOrder(String orderId) async => [];
+  @override
+  Future<void> approveCanonicalReturn(String returnRequestId, {String? internalNotes}) async {}
+  @override
+  Future<void> receiveCanonicalReturn(String returnRequestId, {String? trackingNumber}) async {}
 
   @override
   Future<Uint8List> getInvoice(String orderId) async {
@@ -132,3 +139,4 @@ void main() {
     });
   });
 }
+
