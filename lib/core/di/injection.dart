@@ -56,6 +56,12 @@ import '../../features/merchant_orders/domain/repositories/merchant_order_reposi
 import '../../features/merchant_orders/presentation/bloc/merchant_order_detail_cubit.dart';
 import '../../features/merchant_orders/presentation/bloc/merchant_order_list_cubit.dart';
 
+import '../../features/merchant_returns/data/datasources/merchant_return_remote_datasource.dart';
+import '../../features/merchant_returns/data/repositories/merchant_return_repository_impl.dart';
+import '../../features/merchant_returns/domain/repositories/merchant_return_repository.dart';
+import '../../features/merchant_returns/presentation/bloc/merchant_return_list_cubit.dart';
+import '../../features/merchant_returns/presentation/bloc/merchant_return_detail_cubit.dart';
+
 import '../../features/pos/data/datasources/pos_remote_datasource.dart';
 import '../../features/pos/data/repositories/pos_repository_impl.dart';
 import '../../features/pos/domain/repositories/pos_repository.dart';
@@ -616,7 +622,36 @@ void setupInjection({
   setupMerchantStaffInjection(dioInstance: dioInstance);
   setupMerchantPurchasesInjection(dioInstance: dioInstance);
   setupStoreContextInjection(dioInstance: dioInstance);
+  setupMerchantReturnsInjection(dioInstance: dioInstance);
   setupCustomerOnboardingInjection(dioInstance: dioInstance);
+}
+
+void setupMerchantReturnsInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<MerchantReturnRemoteDataSource>()) {
+    sl.registerLazySingleton<MerchantReturnRemoteDataSource>(
+      () => MerchantReturnRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantReturnRepository>()) {
+    sl.registerLazySingleton<MerchantReturnRepository>(
+      () => MerchantReturnRepositoryImpl(
+        remoteDataSource: sl<MerchantReturnRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantReturnListCubit>()) {
+    sl.registerFactory<MerchantReturnListCubit>(
+      () => MerchantReturnListCubit(repository: sl<MerchantReturnRepository>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantReturnDetailCubit>()) {
+    sl.registerFactory<MerchantReturnDetailCubit>(
+      () => MerchantReturnDetailCubit(repository: sl<MerchantReturnRepository>()),
+    );
+  }
 }
 
 void setupCustomerOnboardingInjection({Dio? dioInstance}) {

@@ -34,6 +34,8 @@ import '../../features/merchant_products/presentation/screens/merchant_product_f
 import '../../features/merchant_products/presentation/screens/merchant_product_list_screen.dart';
 import '../../features/merchant_orders/presentation/screens/merchant_order_detail_screen.dart';
 import '../../features/merchant_orders/presentation/screens/merchant_order_list_screen.dart';
+import '../../features/merchant_returns/presentation/screens/merchant_return_list_screen.dart';
+import '../../features/merchant_returns/presentation/screens/merchant_return_detail_screen.dart';
 import '../../features/pos/presentation/screens/pos_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_detail_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_list_screen.dart';
@@ -623,6 +625,21 @@ class AppRouter {
                   builder: (context, state) {
                     final orderId = state.pathParameters['id']!;
                     return MerchantOrderDetailScreen(orderId: orderId);
+                  },
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'returns',
+              builder: (context, state) => MerchantReturnListScreen(
+                onReturnTap: (id) => context.push('/business/returns/$id'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final returnId = state.pathParameters['id']!;
+                    return MerchantReturnDetailScreen(returnId: returnId);
                   },
                 ),
               ],

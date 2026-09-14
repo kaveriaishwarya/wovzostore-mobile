@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 class QuickActionGrid extends StatelessWidget {
   final VoidCallback? onPosTap;
   final VoidCallback? onOrdersTap;
+  final VoidCallback? onReturnsTap;
   final VoidCallback? onProductsTap;
   final VoidCallback? onInventoryTap;
   final VoidCallback? onCustomersTap;
@@ -17,6 +18,7 @@ class QuickActionGrid extends StatelessWidget {
     super.key,
     this.onPosTap,
     this.onOrdersTap,
+    this.onReturnsTap,
     this.onProductsTap,
     this.onInventoryTap,
     this.onCustomersTap,
@@ -35,6 +37,7 @@ class QuickActionGrid extends StatelessWidget {
     final actions = [
       _ActionItem('POS', Icons.point_of_sale, Colors.blue, onPosTap),
       _ActionItem('Orders', Icons.shopping_bag_outlined, Colors.orange, onOrdersTap),
+      _ActionItem('Returns', Icons.assignment_return_outlined, Colors.redAccent, onReturnsTap),
       _ActionItem('Products', Icons.inventory_2_outlined, Colors.green, onProductsTap),
       _ActionItem('Purchases', Icons.shopping_cart_checkout_outlined, Colors.deepOrange, onPurchasesTap),
       _ActionItem('Suppliers', Icons.local_shipping_outlined, Colors.brown, onSuppliersTap),

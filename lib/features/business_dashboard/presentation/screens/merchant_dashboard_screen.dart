@@ -11,6 +11,7 @@ class MerchantDashboardScreen extends StatelessWidget {
   final MerchantDashboardCubit? cubit;
   final VoidCallback? onPosTap;
   final VoidCallback? onOrdersTap;
+  final VoidCallback? onReturnsTap;
   final VoidCallback? onProductsTap;
   final VoidCallback? onInventoryTap;
   final VoidCallback? onCustomersTap;
@@ -26,6 +27,7 @@ class MerchantDashboardScreen extends StatelessWidget {
     this.cubit,
     this.onPosTap,
     this.onOrdersTap,
+    this.onReturnsTap,
     this.onProductsTap,
     this.onInventoryTap,
     this.onCustomersTap,
@@ -160,6 +162,7 @@ class MerchantDashboardScreen extends StatelessWidget {
                     QuickActionGrid(
                       onPosTap: onPosTap,
                       onOrdersTap: onOrdersTap,
+                      onReturnsTap: onReturnsTap,
                       onProductsTap: onProductsTap,
                       onInventoryTap: onInventoryTap,
                       onCustomersTap: onCustomersTap,
