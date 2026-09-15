@@ -43,7 +43,7 @@ void main() {
         storeContextState: const StoreContextLoaded(availableStores: [], activeStoreId: null, activeStore: null),
       );
 
-      expect(redirect, '/store-discovery');
+      expect(redirect, '/home');
     });
 
     test('authenticated user accessing /otp-verify is redirected to /store-discovery', () {
@@ -58,7 +58,7 @@ void main() {
         storeContextState: const StoreContextLoaded(availableStores: [], activeStoreId: null, activeStore: null),
       );
 
-      expect(redirect, '/store-discovery');
+      expect(redirect, '/home');
     });
 
     test('authenticated user accessing /home is allowed (no redirect)', () {

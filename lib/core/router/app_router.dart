@@ -40,7 +40,7 @@ import '../../features/pos/presentation/screens/pos_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_detail_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_list_screen.dart';
 import '../../features/merchant_settings/presentation/screens/merchant_settings_screen.dart';
-import '../../features/merchant_settings/presentation/cubit/merchant_settings_cubit.dart';
+
 import '../../features/merchant_staff/presentation/screens/merchant_staff_detail_screen.dart';
 import '../../features/merchant_staff/presentation/screens/merchant_staff_list_screen.dart';
 import '../../features/merchant_purchases/presentation/screens/merchant_supplier_list_screen.dart';
@@ -241,7 +241,7 @@ class AppRouter {
           else {
             if (availableStores.isEmpty) {
               if (isAuthRoute || location == '/store-selection') {
-                return '/store-discovery';
+                return userRole == AppRole.customer ? '/home' : '/business-onboarding';
               }
               if (location.startsWith('/business') && location != '/business-onboarding') {
                 return '/business-onboarding';
@@ -359,7 +359,7 @@ class AppRouter {
             return MultiBlocProvider(
               providers: [
                 BlocProvider.value(value: activeCubit),
-                BlocProvider(create: (_) => sl<MerchantSettingsCubit>()),
+                
               ],
               child: BusinessOnboardingScreen(
                 onSuccess: () {
@@ -651,3 +651,5 @@ class AppRouter {
     );
   }
 }
+
+

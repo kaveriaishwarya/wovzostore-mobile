@@ -1,4 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
+﻿import 'package:flutter_test/flutter_test.dart';
 import 'package:wovzo_mobile/features/store_context/data/models/store_dto.dart';
 import 'package:wovzo_mobile/features/store_context/domain/repositories/store_repository.dart';
 import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_cubit.dart';
@@ -12,6 +12,9 @@ class _MockStoreRepository implements StoreRepository {
   Future<List<StoreDto>> getMyStores() async {
     return storesToReturn;
   }
+
+  @override
+  Future<StoreDto> createStore(String name, String slug) async { throw UnimplementedError(); }
 
   @override
   Future<StoreDto> getStoreBySlug(String slug) async {
@@ -113,3 +116,4 @@ void main() {
     });
   });
 }
+

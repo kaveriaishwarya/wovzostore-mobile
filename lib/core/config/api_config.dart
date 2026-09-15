@@ -45,9 +45,9 @@ class ApiConfig {
       case Environment.development:
         if (!kIsWeb && Platform.isAndroid) {
           // Default development LAN IP for physical Android device testing
-          return 'http://192.168.1.39:5162';
+          return 'http://192.168.1.38:5162';
         }
-        return 'http://192.168.1.39:5162';
+        return 'http://192.168.1.38:5162';
       case Environment.staging:
         return 'https://staging-api.wovzostore.com';
       case Environment.production:

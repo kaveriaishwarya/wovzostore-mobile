@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
-import '../../../../features/merchant_settings/data/models/store_settings_model.dart';
-import '../../../../features/merchant_settings/presentation/cubit/merchant_settings_cubit.dart';
-import '../bloc/auth_cubit.dart';
+import '../../../../features/store_context/domain/repositories/store_repository.dart';
+import '../../../../features/store_context/presentation/bloc/store_context_cubit.dart';
+import '../../../../core/di/injection.dart';
 
 class BusinessOnboardingScreen extends StatefulWidget {
   final VoidCallback? onSuccess;
@@ -18,42 +17,23 @@ class BusinessOnboardingScreen extends StatefulWidget {
 class _BusinessOnboardingScreenState extends State<BusinessOnboardingScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _businessNameController = TextEditingController();
-
-  String _selectedCategory = 'Fashion & Apparel';
-  String _selectedCurrency = 'INR';
-  String _selectedIntent = "Not sure — I’ll explore both";
+  final _slugController = TextEditingController();
 
   bool _isSubmitting = false;
   String? _errorMessage;
 
-  static const List<String> _categories = [
-    'Fashion & Apparel',
-    'Electronics & Gadgets',
-    'Grocery & Gourmet',
-    'Health & Beauty',
-    'General Retail',
-    'Services',
-  ];
-
-  static const Map<String, String> _currencies = {
-    'INR': 'INR (₹)',
-    'USD': 'USD (\$)',
-    'EUR': 'EUR (€)',
-    'GBP': 'GBP (£)',
-  };
-
-  static const List<String> _intents = [
-    'Create invoices',
-    'Build my online store',
-    "Not sure — I’ll explore both",
-  ];
-
   @override
   void dispose() {
     _nameController.dispose();
-    _businessNameController.dispose();
+    _slugController.dispose();
     super.dispose();
+  }
+
+  void _generateSlug(String name) {
+    if (_slugController.text.isEmpty || !_slugController.text.contains(RegExp(r'[a-z]'))) {
+      final slug = name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '-').replaceAll(RegExp(r'-+'), '-');
+      _slugController.text = slug;
+    }
   }
 
   Future<void> _submit() async {
@@ -65,35 +45,22 @@ class _BusinessOnboardingScreenState extends State<BusinessOnboardingScreen> {
       _errorMessage = null;
     });
 
-    final fullName = _nameController.text.trim();
-    final businessName = _businessNameController.text.trim();
-
-    final authCubit = context.read<AuthCubit>();
-    final settingsCubit = context.read<MerchantSettingsCubit>();
+    final storeName = _nameController.text.trim();
+    final storeSlug = _slugController.text.trim();
 
     try {
-      // 1. Update user profile name
-      await authCubit.updateProfile(fullName);
-
-      // 2. Update store settings (storeName & defaultCurrency)
-      final storeSettings = StoreSettingsModel(
-        storeName: businessName,
-        defaultCurrency: _selectedCurrency,
-        codEnabled: false,
-        minOrderAmountForCod: 0.0,
-        flatDeliveryCharge: 0.0,
-        estimatedDeliveryDays: 0,
-        returnWindowDays: 0,
-        replaceWindowDays: 0,
-        returnAllowed: false,
-        createdAt: DateTime.now(),
-      );
-
-      await settingsCubit.updateSettings(storeSettings);
+      final repository = sl<StoreRepository>();
+      final store = await repository.createStore(storeName, storeSlug);
+      
+      if (!mounted) return;
+      final storeCubit = context.read<StoreContextCubit>();
+      
+      // Attempt to load stores and set the active store in context
+      await storeCubit.loadStoresAndRestoreContext();
+      await storeCubit.setActiveStore(store.id);
 
       if (!mounted) return;
 
-      // Navigate to business dashboard on success
       if (widget.onSuccess != null) {
         widget.onSuccess!();
       } else {
@@ -126,12 +93,12 @@ class _BusinessOnboardingScreenState extends State<BusinessOnboardingScreen> {
                   if (context.canPop()) {
                     context.pop();
                   } else {
-                    context.go('/login');
+                    context.go('/home');
                   }
                 },
         ),
         title: Text(
-          'Create your account',
+          'Create your store',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color: const Color(0xFF0F172A),
@@ -147,275 +114,140 @@ class _BusinessOnboardingScreenState extends State<BusinessOnboardingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Intro Text
                 Text(
-                  "Let’s begin to set you up!",
+                  'Set up your WOVZO store',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFF0F172A),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
-                  "Please add your business information to get started",
+                  'Start selling online by creating your first store.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: const Color(0xFF64748B),
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Error Message Container
-                if (_errorMessage != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    margin: const EdgeInsets.only(bottom: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.red.shade200),
-                    ),
-                    child: Text(
-                      _errorMessage!,
-                      style: TextStyle(color: Colors.red.shade700, fontSize: 13),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-
-                // Your Name (Required)
-                const Text(
-                  'Your name *',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E293B),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _nameController,
-                  enabled: !_isSubmitting,
-                  decoration: InputDecoration(
-                    hintText: 'Enter your full name',
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: primaryColor, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    final trimmed = value?.trim() ?? '';
-                    if (trimmed.isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Business Name (Required)
-                const Text(
-                  'Business Name *',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E293B),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _businessNameController,
-                  enabled: !_isSubmitting,
-                  decoration: InputDecoration(
-                    hintText: 'Enter your business or store name',
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: primaryColor, width: 2),
-                    ),
-                  ),
-                  validator: (value) {
-                    final trimmed = value?.trim() ?? '';
-                    if (trimmed.isEmpty) {
-                      return 'Please enter your business name';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Business Category (Dropdown)
-                const Text(
-                  'Business Category',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E293B),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedCategory,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                  ),
-                  items: _categories.map((cat) {
-                    return DropdownMenuItem(
-                      value: cat,
-                      child: Text(cat),
-                    );
-                  }).toList(),
-                  onChanged: _isSubmitting
-                      ? null
-                      : (val) {
-                          if (val != null) {
-                            setState(() => _selectedCategory = val);
-                          }
-                        },
-                ),
-                const SizedBox(height: 20),
-
-                // Currency (Dropdown)
-                const Text(
-                  'Currency',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E293B),
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  initialValue: _selectedCurrency,
-                  decoration: InputDecoration(
-                    filled: true,
-                    fillColor: Colors.white,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                    ),
-                  ),
-                  items: _currencies.entries.map((entry) {
-                    return DropdownMenuItem(
-                      value: entry.key,
-                      child: Text(entry.value),
-                    );
-                  }).toList(),
-                  onChanged: _isSubmitting
-                      ? null
-                      : (val) {
-                          if (val != null) {
-                            setState(() => _selectedCurrency = val);
-                          }
-                        },
-                ),
-                const SizedBox(height: 28),
-
-                // Intent Card
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'What do you want to do first?',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 15,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      ..._intents.map((intent) {
-                        final isSelected = _selectedIntent == intent;
-                        return InkWell(
-                          onTap: _isSubmitting
-                              ? null
-                              : () {
-                                  setState(() => _selectedIntent = intent);
-                                },
-                          borderRadius: BorderRadius.circular(10),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  isSelected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                                  color: isSelected ? primaryColor : const Color(0xFF94A3B8),
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    intent,
-                                    style: TextStyle(
-                                      color: isSelected ? const Color(0xFF0F172A) : const Color(0xFF475569),
-                                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                    ],
                   ),
                 ),
                 const SizedBox(height: 32),
 
-                // Register Button
-                SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _isSubmitting ? null : _submit,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryColor,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(26),
-                      ),
+                if (_errorMessage != null)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 24),
+                    decoration: BoxDecoration(
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.red.shade200),
                     ),
-                    child: _isSubmitting
-                        ? const SizedBox(
-                            height: 22,
-                            width: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : const Text(
-                            'Register',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
+                    child: Text(
+                      _errorMessage!,
+                      style: TextStyle(color: Colors.red.shade700, fontSize: 14),
+                    ),
                   ),
+
+                Text(
+                  'Store Name',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF334155),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _nameController,
+                  enabled: !_isSubmitting,
+                  onChanged: _generateSlug,
+                  decoration: InputDecoration(
+                    hintText: 'e.g. My Awesome Shop',
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: primaryColor),
+                    ),
+                  ),
+                  validator: (value) =>
+                      value == null || value.trim().isEmpty ? 'Store name is required' : null,
+                ),
+                const SizedBox(height: 24),
+
+                Text(
+                  'Store Slug (URL)',
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF334155),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _slugController,
+                  enabled: !_isSubmitting,
+                  decoration: InputDecoration(
+                    hintText: 'e.g. my-awesome-shop',
+                    filled: true,
+                    fillColor: Colors.white,
+                    prefixText: 'wovzostore.com/',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: primaryColor),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Store slug is required';
+                    }
+                    if (!RegExp(r'^[a-z0-9-]+$').hasMatch(value)) {
+                      return 'Only lowercase letters, numbers, and hyphens allowed';
+                    }
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 48),
+
+                ElevatedButton(
+                  onPressed: _isSubmitting ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: _isSubmitting
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Text(
+                          'Create Store',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
               ],
             ),
