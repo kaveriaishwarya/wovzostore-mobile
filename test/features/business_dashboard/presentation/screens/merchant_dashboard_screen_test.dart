@@ -1,21 +1,19 @@
-import 'dart:typed_data';
+﻿
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:wovzo_mobile/core/network/api_exception.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/brand_performance_model.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/category_performance_model.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/customer_analytics_model.dart';
 import 'package:wovzo_mobile/features/analytics/data/models/dashboard_summary_model.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/inventory_report_model.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/paged_result_model.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/product_performance_model.dart';
-import 'package:wovzo_mobile/features/analytics/data/models/sales_report_model.dart';
 import 'package:wovzo_mobile/features/analytics/domain/repositories/analytics_repository.dart';
 import 'package:wovzo_mobile/features/business_dashboard/presentation/bloc/merchant_dashboard_cubit.dart';
 import 'package:wovzo_mobile/features/business_dashboard/presentation/screens/merchant_dashboard_screen.dart';
+import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_cubit.dart';
+import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_state.dart';
+import 'package:wovzo_mobile/features/store_context/data/models/store_dto.dart';
+import 'package:mocktail/mocktail.dart';
 
-class FakeAnalyticsRepository implements AnalyticsRepository {
+class FakeAnalyticsRepository extends Mock implements AnalyticsRepository {
   bool shouldFail = false;
   DashboardSummaryModel summary = const DashboardSummaryModel(
     latestDaily: AnalyticsSnapshotModel(
@@ -47,65 +45,45 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
     }
     return summary;
   }
-
-  @override
-  Future<SalesReportModel> getSalesReport({required String startDate, required String endDate, int? interval, int? status, int? paymentMethod}) => throw UnimplementedError();
-
-  @override
-  Future<PagedResult<ProductPerformanceModel>> getProductPerformanceReport({required String startDate, required String endDate, String? categoryId, String? brandId, int page = 1, int pageSize = 20, String? sortBy, String? sortDirection}) => throw UnimplementedError();
-
-  @override
-  Future<List<CategoryPerformanceModel>> getCategoryPerformanceReport({required String startDate, required String endDate}) => throw UnimplementedError();
-
-  @override
-  Future<List<BrandPerformanceModel>> getBrandPerformanceReport({required String startDate, required String endDate}) => throw UnimplementedError();
-
-  @override
-  Future<CustomerAnalyticsReportModel> getCustomerAnalyticsReport({required String startDate, required String endDate, int page = 1, int pageSize = 20, String? sortBy, String? sortDirection}) => throw UnimplementedError();
-
-  @override
-  Future<InventoryReportModel> getInventoryReport({bool lowStockOnly = false, String? categoryId, int page = 1, int pageSize = 20, String? sortBy, String? sortDirection}) => throw UnimplementedError();
-
-  @override
-  Future<Uint8List> exportSalesReport({required String startDate, required String endDate, int? interval, int? status, int? paymentMethod}) => throw UnimplementedError();
-
-  @override
-  Future<Uint8List> exportProductPerformanceReport({required String startDate, required String endDate, String? categoryId, String? brandId, String? sortBy, String? sortDirection}) => throw UnimplementedError();
-
-  @override
-  Future<Uint8List> exportCategoryPerformanceReport({required String startDate, required String endDate}) => throw UnimplementedError();
-
-  @override
-  Future<Uint8List> exportBrandPerformanceReport({required String startDate, required String endDate}) => throw UnimplementedError();
-
-  @override
-  Future<Uint8List> exportCustomerAnalyticsReport({required String startDate, required String endDate, String? sortBy, String? sortDirection}) => throw UnimplementedError();
-
-  @override
-  Future<Uint8List> exportInventoryReport({bool lowStockOnly = false, String? categoryId, String? sortBy, String? sortDirection}) => throw UnimplementedError();
 }
 
+class MockStoreContextCubit extends Mock implements StoreContextCubit {}
+
 void main() {
-  final sl = GetIt.instance;
   late FakeAnalyticsRepository repository;
   late MerchantDashboardCubit cubit;
+  late MockStoreContextCubit storeCubit;
+  final sl = GetIt.instance;
 
   setUp(() {
-    sl.reset();
     repository = FakeAnalyticsRepository();
     sl.registerLazySingleton<AnalyticsRepository>(() => repository);
     cubit = MerchantDashboardCubit(repository: repository);
     sl.registerFactory<MerchantDashboardCubit>(() => cubit);
+    
+    storeCubit = MockStoreContextCubit();
+    when(() => storeCubit.state).thenReturn(
+      const StoreContextLoaded(
+        availableStores: [],
+        activeStoreId: 'test-store-1',
+        activeStore: StoreDto(id: 'test-store-1', name: 'My Test Store', slug: 'my-test-store', role: 'admin'),
+      ),
+    );
+    when(() => storeCubit.stream).thenAnswer((_) => const Stream.empty());
   });
 
   tearDown(() {
     cubit.close();
+    
     sl.reset();
   });
 
   Widget buildSubject() {
-    return MaterialApp(
-      home: MerchantDashboardScreen(cubit: cubit),
+    return BlocProvider<StoreContextCubit>.value(
+      value: storeCubit,
+      child: MaterialApp(
+        home: MerchantDashboardScreen(cubit: cubit),
+      ),
     );
   }
 
@@ -114,9 +92,9 @@ void main() {
       await tester.pumpWidget(buildSubject());
       await tester.pump();
 
-      expect(find.text('WOVZO BUSINESS'), findsOneWidget);
+      expect(find.text('My Test Store'), findsOneWidget);
       expect(find.text('Merchant Dashboard'), findsOneWidget);
-      expect(find.text('₹2500.00'), findsOneWidget);
+      expect(find.text('\u20B92500.00'), findsOneWidget);
       expect(find.text('10'), findsOneWidget);
       expect(find.text('Quick Actions'), findsOneWidget);
       expect(find.text('POS'), findsOneWidget);
@@ -142,3 +120,6 @@ void main() {
     });
   });
 }
+
+
+

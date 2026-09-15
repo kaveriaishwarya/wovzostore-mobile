@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
+import '../../../store_context/presentation/bloc/store_context_cubit.dart';
+import '../../../store_context/presentation/bloc/store_context_state.dart';
 import '../bloc/merchant_dashboard_cubit.dart';
 import '../bloc/merchant_dashboard_state.dart';
 import '../widgets/kpi_summary_card.dart';
@@ -47,12 +49,20 @@ class MerchantDashboardScreen extends StatelessWidget {
       value: activeCubit..loadDashboard(),
       child: Scaffold(
         appBar: AppBar(
-          title: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('WOVZO BUSINESS', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              Text('Merchant Dashboard', style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal)),
-            ],
+          title: BlocBuilder<StoreContextCubit, StoreContextState>(
+            builder: (context, state) {
+              String storeName = 'WOVZO BUSINESS';
+              if (state is StoreContextLoaded && state.activeStore != null) {
+                storeName = state.activeStore!.name;
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(storeName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const Text('Merchant Dashboard', style: TextStyle(fontSize: 12, fontWeight: FontWeight.normal)),
+                ],
+              );
+            },
           ),
           actions: [
             Builder(
@@ -131,7 +141,7 @@ class MerchantDashboardScreen extends StatelessWidget {
                           children: [
                             KpiSummaryCard(
                               title: 'Total Revenue',
-                              value: '₹${(snapshot?.totalRevenue ?? 0).toStringAsFixed(2)}',
+                              value: '\u20B9${(snapshot?.totalRevenue ?? 0).toStringAsFixed(2)}',
                               icon: Icons.currency_rupee,
                               color: Colors.green,
                             ),
@@ -143,7 +153,7 @@ class MerchantDashboardScreen extends StatelessWidget {
                             ),
                             KpiSummaryCard(
                               title: 'Avg Order Value',
-                              value: '₹${(snapshot?.averageOrderValue ?? 0).toStringAsFixed(2)}',
+                              value: '\u20B9${(snapshot?.averageOrderValue ?? 0).toStringAsFixed(2)}',
                               icon: Icons.trending_up,
                               color: Colors.purple,
                             ),

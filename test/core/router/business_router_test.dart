@@ -1,9 +1,13 @@
-import 'dart:typed_data';
+﻿import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:wovzo_mobile/core/auth/auth_role.dart';
 import 'package:wovzo_mobile/core/router/app_router.dart';
+import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_cubit.dart';
+import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_state.dart';
 import 'package:wovzo_mobile/features/analytics/data/models/brand_performance_model.dart';
 import 'package:wovzo_mobile/features/analytics/data/models/category_performance_model.dart';
 import 'package:wovzo_mobile/features/analytics/data/models/customer_analytics_model.dart';
@@ -80,18 +84,27 @@ class DummyMerchantSettingsRepository implements MerchantSettingsRepository {
   Future<StoreSettingsModel> updateStoreSettings(StoreSettingsModel settings) async => settings;
 }
 
+class MockStoreContextCubit extends Mock implements StoreContextCubit {}
+
 void main() {
   final sl = GetIt.instance;
 
+  late MockStoreContextCubit storeCubit;
+
   setUp(() async {
     await sl.reset();
-    sl.registerLazySingleton<AnalyticsRepository>(() => DummyAnalyticsRepository());
+    storeCubit = MockStoreContextCubit();
+    when(() => storeCubit.state).thenReturn(const StoreContextInitial());
+    when(() => storeCubit.stream).thenAnswer((_) => const Stream.empty());
+
+    sl.registerLazySingleton<AnalyticsRepository>(() => DummyAnalyticsRepository());(() => DummyAnalyticsRepository());
     sl.registerFactory<MerchantDashboardCubit>(() => MerchantDashboardCubit(repository: sl<AnalyticsRepository>()));
     sl.registerLazySingleton<MerchantSettingsRepository>(() => DummyMerchantSettingsRepository());
     sl.registerFactory<MerchantSettingsCubit>(() => MerchantSettingsCubit(repository: sl<MerchantSettingsRepository>()));
   });
 
   tearDown(() async {
+    
     await sl.reset();
   });
 
@@ -248,7 +261,12 @@ void main() {
         userRole: AppRole.admin,
       );
 
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+            await tester.pumpWidget(
+        BlocProvider<StoreContextCubit>.value(
+          value: storeCubit,
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
       await tester.pump();
 
       expect(find.byType(MerchantDashboardScreen), findsOneWidget);
@@ -261,7 +279,12 @@ void main() {
         userRole: AppRole.admin,
       );
 
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+            await tester.pumpWidget(
+        BlocProvider<StoreContextCubit>.value(
+          value: storeCubit,
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(MerchantSettingsScreen), findsOneWidget);
@@ -295,3 +318,7 @@ void main() {
     });
   });
 }
+
+
+
+
