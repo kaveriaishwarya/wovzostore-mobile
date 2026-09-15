@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../catalog/data/models/category_model.dart';
@@ -215,7 +215,7 @@ class _MerchantProductListScreenState extends State<MerchantProductListScreen> {
                                           ),
                                         ],
                                       ),
-                                      Text('Base Price: ₹${product.basePrice.toStringAsFixed(2)}'),
+                                      Text('Base Price: \u20B9${product.basePrice.toStringAsFixed(2)}'),
                                       const SizedBox(height: 8),
                                       if (product.variants.isNotEmpty) ...[
                                         const Text('Variants & Stock:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
@@ -226,7 +226,7 @@ class _MerchantProductListScreenState extends State<MerchantProductListScreen> {
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Expanded(
-                                                  child: Text('${variant.name} (${variant.sku}) - ₹${variant.price}'),
+                                                  child: Text('${variant.name} (${variant.sku}) - \u20B9${variant.price}'),
                                                 ),
                                                 IconButton(
                                                   icon: const Icon(Icons.edit_note, size: 20),
