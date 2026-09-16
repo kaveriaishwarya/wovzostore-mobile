@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../catalog/data/models/category_model.dart';
@@ -211,7 +211,7 @@ class _MerchantProductListScreenState extends State<MerchantProductListScreen> {
                                               product.isActive ? 'Active' : 'Inactive',
                                               style: const TextStyle(fontSize: 10),
                                             ),
-                                            backgroundColor: product.isActive ? Colors.green.shade100 : Colors.grey.shade200,
+                                            backgroundColor: product.isActive ? Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2) : Colors.grey.shade200,
                                           ),
                                         ],
                                       ),

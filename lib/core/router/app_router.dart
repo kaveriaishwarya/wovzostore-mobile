@@ -40,6 +40,7 @@ import '../../features/pos/presentation/screens/pos_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_detail_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_list_screen.dart';
 import '../../features/merchant_settings/presentation/screens/merchant_settings_screen.dart';
+import '../../features/business_dashboard/presentation/screens/merchant_shell.dart';
 
 import '../../features/merchant_staff/presentation/screens/merchant_staff_detail_screen.dart';
 import '../../features/merchant_staff/presentation/screens/merchant_staff_list_screen.dart';
@@ -463,12 +464,15 @@ class AppRouter {
             body: Center(child: Text('Unauthorized: Access Denied')),
           ),
         ),
-        GoRoute(
-          path: '/business',
-          redirect: (context, state) => state.uri.path == '/business' ? '/business/dashboard' : null,
+        ShellRoute(
+          builder: (context, state, child) => MerchantShell(child: child),
           routes: [
             GoRoute(
-              path: 'dashboard',
+              path: '/business',
+              redirect: (context, state) => state.uri.path == '/business' ? '/business/dashboard' : null,
+              routes: [
+                GoRoute(
+                  path: 'dashboard',
               builder: (context, state) => MerchantDashboardScreen(
                 onAnalyticsTap: () => context.push('/business/analytics'),
                 onProductsTap: () => context.push('/business/products'),
@@ -646,6 +650,8 @@ class AppRouter {
               ],
             ),
           ],
+        ),
+        ],
         ),
         ...analyticsRoutes,
       ],

@@ -299,12 +299,10 @@ class _PosScreenState extends State<PosScreen> {
             }
           },
           builder: (context, state) {
-            return Row(
-              children: [
-                // Left Panel: Catalog Product Search & Selection
-                Expanded(
-                  flex: 3,
-                  child: Column(
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final isDesktop = constraints.maxWidth > 600;
+                final leftPanel = Column(
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(12.0),
@@ -360,13 +358,8 @@ class _PosScreenState extends State<PosScreen> {
                                   ),
                       ),
                     ],
-                  ),
-                ),
-                const VerticalDivider(width: 1),
-                // Right Panel: Active POS Cart & Bill Summary
-                Expanded(
-                  flex: 2,
-                  child: Container(
+                  );
+                final rightPanel = Container(
                     padding: const EdgeInsets.all(12.0),
                     color: Theme.of(context).colorScheme.surfaceContainerLow,
                     child: Column(
@@ -529,9 +522,26 @@ class _PosScreenState extends State<PosScreen> {
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
+                  );
+
+                if (!isDesktop) {
+                  return Column(
+                    children: [
+                      Expanded(flex: 5, child: leftPanel),
+                      const Divider(height: 1, thickness: 4, color: Colors.black12),
+                      Expanded(flex: 6, child: rightPanel),
+                    ],
+                  );
+                }
+
+                return Row(
+                  children: [
+                    Expanded(flex: 3, child: leftPanel),
+                    const VerticalDivider(width: 1),
+                    Expanded(flex: 2, child: rightPanel),
+                  ],
+                );
+              },
             );
           },
         ),

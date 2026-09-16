@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../store_context/presentation/bloc/store_context_cubit.dart';
@@ -137,31 +137,31 @@ class MerchantDashboardScreen extends StatelessWidget {
                           crossAxisCount: crossAxisCount,
                           crossAxisSpacing: 12,
                           mainAxisSpacing: 12,
-                          childAspectRatio: 1.3,
+                          childAspectRatio: 1.1,
                           children: [
                             KpiSummaryCard(
                               title: 'Total Revenue',
                               value: '\u20B9${(snapshot?.totalRevenue ?? 0).toStringAsFixed(2)}',
                               icon: Icons.currency_rupee,
-                              color: Colors.green,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             KpiSummaryCard(
                               title: 'Total Orders',
                               value: '${snapshot?.totalOrders ?? 0}',
                               icon: Icons.shopping_bag_outlined,
-                              color: Colors.blue,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             KpiSummaryCard(
                               title: 'Avg Order Value',
                               value: '\u20B9${(snapshot?.averageOrderValue ?? 0).toStringAsFixed(2)}',
                               icon: Icons.trending_up,
-                              color: Colors.purple,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             KpiSummaryCard(
                               title: 'Total Customers',
                               value: '${snapshot?.totalCustomers ?? 0}',
                               icon: Icons.people_outline,
-                              color: Colors.teal,
+                              color: Theme.of(context).colorScheme.primary,
                               subtitle: '+${snapshot?.newCustomers ?? 0} new today',
                             ),
                           ],

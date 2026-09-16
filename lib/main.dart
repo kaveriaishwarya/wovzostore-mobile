@@ -5,8 +5,8 @@ import 'package:wovzo_mobile/core/di/injection.dart';
 import 'package:wovzo_mobile/core/router/app_router.dart';
 import 'package:wovzo_mobile/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_cubit.dart';
-
 import 'package:wovzo_mobile/features/customer_onboarding/presentation/bloc/customer_onboarding_cubit.dart';
+import 'package:wovzo_mobile/core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,6 +49,7 @@ class _MyAppState extends State<MyApp> {
       return MaterialApp.router(
         title: 'Wovzo Store',
         debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
         routerConfig: _router,
       );
     }
@@ -64,6 +65,7 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp.router(
         title: 'Wovzo Store',
         debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
         routerConfig: _router,
       ),
     );

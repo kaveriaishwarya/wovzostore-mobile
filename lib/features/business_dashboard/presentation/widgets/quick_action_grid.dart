@@ -35,17 +35,17 @@ class QuickActionGrid extends StatelessWidget {
     final theme = Theme.of(context);
 
     final actions = [
-      _ActionItem('POS', Icons.point_of_sale, Colors.blue, onPosTap),
-      _ActionItem('Orders', Icons.shopping_bag_outlined, Colors.orange, onOrdersTap),
-      _ActionItem('Returns', Icons.assignment_return_outlined, Colors.redAccent, onReturnsTap),
-      _ActionItem('Products', Icons.inventory_2_outlined, Colors.green, onProductsTap),
-      _ActionItem('Purchases', Icons.shopping_cart_checkout_outlined, Colors.deepOrange, onPurchasesTap),
-      _ActionItem('Suppliers', Icons.local_shipping_outlined, Colors.brown, onSuppliersTap),
-      _ActionItem('Stock Audit', Icons.warehouse_outlined, Colors.purple, onStockMovementsTap ?? onInventoryTap),
-      _ActionItem('Customers', Icons.people_outline, Colors.teal, onCustomersTap),
-      _ActionItem('Analytics', Icons.analytics_outlined, Colors.indigo, onAnalyticsTap),
-      _ActionItem('Settings', Icons.settings_outlined, Colors.blueGrey, onSettingsTap),
-      _ActionItem('Staff', Icons.manage_accounts_outlined, Colors.deepPurple, onStaffTap),
+      _ActionItem('POS', Icons.point_of_sale, theme.colorScheme.secondary, onPosTap),
+      _ActionItem('Orders', Icons.shopping_bag_outlined, theme.colorScheme.primary, onOrdersTap),
+      _ActionItem('Returns', Icons.assignment_return_outlined, theme.colorScheme.primary, onReturnsTap),
+      _ActionItem('Products', Icons.inventory_2_outlined, theme.colorScheme.primary, onProductsTap),
+      _ActionItem('Purchases', Icons.shopping_cart_checkout_outlined, theme.colorScheme.primary, onPurchasesTap),
+      _ActionItem('Suppliers', Icons.local_shipping_outlined, theme.colorScheme.primary, onSuppliersTap),
+      _ActionItem('Stock Audit', Icons.warehouse_outlined, theme.colorScheme.primary, onStockMovementsTap ?? onInventoryTap),
+      _ActionItem('Customers', Icons.people_outline, theme.colorScheme.primary, onCustomersTap),
+      _ActionItem('Analytics', Icons.analytics_outlined, theme.colorScheme.primary, onAnalyticsTap),
+      _ActionItem('Settings', Icons.settings_outlined, theme.colorScheme.primary, onSettingsTap),
+      _ActionItem('Staff', Icons.manage_accounts_outlined, theme.colorScheme.primary, onStaffTap),
     ];
 
     return Column(
