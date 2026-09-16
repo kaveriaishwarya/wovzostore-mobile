@@ -16,6 +16,11 @@ class CustomerOnboardingCubit extends Cubit<CustomerOnboardingState> {
     if (state.status == CustomerOnboardingStatus.success && state.onboardedStoreId == storeId) {
       return;
     }
+    
+    // Prevent concurrent executions
+    if (state.status == CustomerOnboardingStatus.loading) {
+      return;
+    }
 
     emit(state.copyWith(status: CustomerOnboardingStatus.loading));
 

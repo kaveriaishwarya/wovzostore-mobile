@@ -461,7 +461,7 @@ class _PosScreenState extends State<PosScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text('Subtotal'),
-                            Text('₹${state.subtotal.toStringAsFixed(2)}'),
+                            Text('₹${state.grandTotal.toStringAsFixed(2)}'),
                           ],
                         ),
                         const SizedBox(height: 4),
@@ -539,3 +539,6 @@ class _PosScreenState extends State<PosScreen> {
     );
   }
 }
+
+
+

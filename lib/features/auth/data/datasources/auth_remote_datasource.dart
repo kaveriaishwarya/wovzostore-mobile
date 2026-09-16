@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_exception.dart';
 import '../models/auth_response_model.dart';
 import '../models/otp_request_model.dart';
 import '../models/user_model.dart';
@@ -45,11 +46,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<UserModel> getMe() async {
-    final response = await _dio.get('/api/v1/auth/me');
-
-    return UserModel.fromJson(
-      response.data as Map<String, dynamic>,
-    );
+    try {
+      final response = await _dio.get('/api/v1/auth/me');
+      return UserModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    } catch (e) {
+      throw ApiUnknownException(message: e.toString());
+    }
   }
 
   @override

@@ -229,8 +229,8 @@ class AppRouter {
         if (!isMocked) {
           // Has valid active store
           if (activeStoreId != null) {
-            if (isAuthRoute || location == '/store-selection' || location == '/business-onboarding') {
-              return userRole == AppRole.customer ? '/home' : '/business/dashboard';
+            if (isAuthRoute || location == '/store-selection' || location == '/business-onboarding' || location == '/home') {
+              return availableStores.isEmpty ? '/home' : '/business/dashboard';
             }
             // Ensure pure customers trying to access business dashboard get sent to onboarding
             if (location.startsWith('/business') && location != '/business-onboarding' && availableStores.isEmpty) {
@@ -474,6 +474,7 @@ class AppRouter {
                 onProductsTap: () => context.push('/business/products'),
                 onOrdersTap: () => context.push('/business/orders'),
                 onPosTap: () => context.push('/business/pos'),
+                onInventoryTap: () => context.push('/business/analytics/inventory'),
                 onCustomersTap: () => context.push('/business/customers'),
                 onSettingsTap: () => context.push('/business/settings'),
                 onStaffTap: () => context.push('/business/staff'),

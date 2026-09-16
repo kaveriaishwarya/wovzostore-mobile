@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_exception.dart';
 import '../models/sales_report_model.dart';
 import '../models/product_performance_model.dart';
 import '../models/category_performance_model.dart';
@@ -110,8 +111,14 @@ class AnalyticsRemoteDataSourceImpl implements AnalyticsRemoteDataSource {
 
   @override
   Future<DashboardSummaryModel> getDashboardSummary() async {
-    final response = await dio.get('/api/v1/analytics/dashboard');
-    return DashboardSummaryModel.fromJson(response.data as Map<String, dynamic>);
+    try {
+      final response = await dio.get('/api/v1/analytics/dashboard');
+      return DashboardSummaryModel.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    } catch (e) {
+      throw ApiUnknownException(message: e.toString());
+    }
   }
 
   @override
