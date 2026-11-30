@@ -111,6 +111,12 @@ import '../../features/merchant_promotions/domain/repositories/merchant_promotio
 import '../../features/merchant_promotions/presentation/bloc/merchant_promotion_detail_cubit.dart';
 import '../../features/merchant_promotions/presentation/bloc/merchant_promotions_cubit.dart';
 
+import '../../features/merchant_reviews/data/datasources/merchant_reviews_remote_datasource.dart';
+import '../../features/merchant_reviews/data/repositories/merchant_reviews_repository_impl.dart';
+import '../../features/merchant_reviews/domain/repositories/merchant_reviews_repository.dart';
+import '../../features/merchant_reviews/presentation/bloc/merchant_review_detail_cubit.dart';
+import '../../features/merchant_reviews/presentation/bloc/merchant_reviews_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 void setupCoreInjection({
@@ -642,6 +648,7 @@ void setupInjection({
   setupMerchantNotificationsInjection(dioInstance: dioInstance);
   setupMerchantSupportInjection(dioInstance: dioInstance);
   setupMerchantPromotionsInjection(dioInstance: dioInstance);
+  setupMerchantReviewsInjection(dioInstance: dioInstance);
 }
 
 void setupMerchantSupportInjection({Dio? dioInstance}) {
@@ -777,6 +784,38 @@ void setupMerchantPromotionsInjection({Dio? dioInstance}) {
     sl.registerFactory<MerchantPromotionDetailCubit>(
       () => MerchantPromotionDetailCubit(
         repository: sl<MerchantPromotionsRepository>(),
+      ),
+    );
+  }
+}
+
+void setupMerchantReviewsInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<MerchantReviewsRemoteDataSource>()) {
+    sl.registerLazySingleton<MerchantReviewsRemoteDataSource>(
+      () => MerchantReviewsRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantReviewsRepository>()) {
+    sl.registerLazySingleton<MerchantReviewsRepository>(
+      () => MerchantReviewsRepositoryImpl(
+        remoteDataSource: sl<MerchantReviewsRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantReviewsCubit>()) {
+    sl.registerLazySingleton<MerchantReviewsCubit>(
+      () => MerchantReviewsCubit(
+        repository: sl<MerchantReviewsRepository>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantReviewDetailCubit>()) {
+    sl.registerFactory<MerchantReviewDetailCubit>(
+      () => MerchantReviewDetailCubit(
+        repository: sl<MerchantReviewsRepository>(),
       ),
     );
   }

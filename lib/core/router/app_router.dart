@@ -55,6 +55,8 @@ import '../../features/merchant_purchases/presentation/screens/stock_movement_li
 import '../../features/merchant_promotions/presentation/screens/merchant_promotion_detail_screen.dart';
 import '../../features/merchant_promotions/presentation/screens/merchant_promotion_form_screen.dart';
 import '../../features/merchant_promotions/presentation/screens/merchant_promotions_list_screen.dart';
+import '../../features/merchant_reviews/presentation/screens/merchant_review_detail_screen.dart';
+import '../../features/merchant_reviews/presentation/screens/merchant_reviews_list_screen.dart';
 
 import '../../features/store_context/presentation/bloc/store_context_cubit.dart';
 import '../../features/store_context/presentation/bloc/store_context_state.dart';
@@ -548,6 +550,7 @@ class AppRouter {
                 onSupportTap: () => context.push('/business/support'),
                 onPromotionsTap: () => context.push('/business/promotions'),
                 onCouponsTap: () => context.push('/business/coupons'),
+                onReviewsTap: () => context.push('/business/reviews'),
               ),
             ),
             GoRoute(
@@ -806,6 +809,21 @@ class AppRouter {
                       },
                     ),
                   ],
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'reviews',
+              builder: (context, state) => MerchantReviewsListScreen(
+                onReviewTap: (id) => context.push('/business/reviews/$id'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final reviewId = state.pathParameters['id']!;
+                    return MerchantReviewDetailScreen(reviewId: reviewId);
+                  },
                 ),
               ],
             ),
