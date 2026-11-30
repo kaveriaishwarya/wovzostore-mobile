@@ -25,7 +25,7 @@ class PosState extends Equatable {
     this.searchResults = const [],
     this.cartItems = const [],
     this.selectedCustomer = PosCustomerModel.walkIn,
-    this.selectedPaymentMethod = 1,
+    this.selectedPaymentMethod = 2,
     this.selectedPaymentMethodName = 'Cash',
     this.completedSale,
     this.errorMessage,

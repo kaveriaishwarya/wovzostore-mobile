@@ -12,6 +12,8 @@ import 'package:wovzo_mobile/features/pos/presentation/bloc/pos_state.dart';
 
 class MockPosRepository implements PosRepository {
   bool shouldFail = false;
+  int processSaleCalls = 0;
+  Duration? artificialDelay;
 
   final sampleProduct = const ProductModel(
     id: 'prod-1',
@@ -63,6 +65,13 @@ class MockPosRepository implements PosRepository {
     required int paymentMethod,
     required String paymentMethodName,
   }) async {
+    processSaleCalls++;
+    if (artificialDelay != null) {
+      await Future.delayed(artificialDelay!);
+    }
+    if (shouldFail) {
+      throw Exception('Insufficient inventory.');
+    }
     return PosSaleResultModel(
       orderId: 'ord-100',
       orderNumber: 'WVZ-POS-001',
@@ -152,6 +161,30 @@ void main() {
       expect(states[0].isInvoiceLoading, true);
       expect(states[1].isInvoiceLoading, false);
       expect(states[1].invoiceBytes, isNotNull);
+    });
+
+    test('completeSale prevents duplicate submissions while in flight', () async {
+      repository.artificialDelay = const Duration(milliseconds: 50);
+      cubit.addItemFromProduct(repository.sampleProduct);
+
+      await Future.wait([
+        cubit.completeSale(),
+        cubit.completeSale(),
+      ]);
+
+      expect(repository.processSaleCalls, 1);
+      expect(cubit.state.status, PosStatus.saleCompleted);
+    });
+
+    test('completeSale surfaces API error and preserves cart items', () async {
+      repository.shouldFail = true;
+      cubit.addItemFromProduct(repository.sampleProduct);
+
+      await cubit.completeSale();
+
+      expect(cubit.state.status, PosStatus.error);
+      expect(cubit.state.errorMessage, contains('Insufficient inventory.'));
+      expect(cubit.state.cartItems.length, 1);
     });
   });
 }

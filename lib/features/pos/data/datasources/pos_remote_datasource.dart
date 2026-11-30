@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import '../../../analytics/data/models/paged_result_model.dart';
+import '../../../catalog/data/models/paged_products_model.dart';
 import '../../../catalog/data/models/product_model.dart';
 import '../models/pos_cart_item_model.dart';
 import '../models/pos_customer_model.dart';
@@ -35,8 +36,25 @@ class PosRemoteDataSourceImpl implements PosRemoteDataSource {
       },
     );
 
+    final data = response.data as Map<String, dynamic>;
+    if (data.containsKey('items') && !data.containsKey('data')) {
+      final paged = PagedProductsModel.fromJson(data);
+      final totalPages = paged.pageSize > 0
+          ? (paged.totalCount / paged.pageSize).ceil()
+          : 1;
+      return PagedResult<ProductModel>(
+        data: paged.items,
+        pageNumber: paged.page,
+        pageSize: paged.pageSize,
+        totalCount: paged.totalCount,
+        totalPages: totalPages,
+        hasPreviousPage: paged.page > 1,
+        hasNextPage: paged.hasNextPage,
+      );
+    }
+
     return PagedResult<ProductModel>.fromJson(
-      response.data,
+      data,
       (itemJson) => ProductModel.fromJson(itemJson),
     );
   }
@@ -63,82 +81,42 @@ class PosRemoteDataSourceImpl implements PosRemoteDataSource {
     required int paymentMethod,
     required String paymentMethodName,
   }) async {
-    // 1. Add items to cart for customer
+    final isWalkIn =
+        customer.id.isEmpty || customer.id == PosCustomerModel.walkIn.id;
+
+    // 1. Create active POS cart (optional customerId for walk-in or named customer)
+    final createCartResponse = await _dio.post(
+      '/api/v1/pos/carts',
+      data: {
+        if (!isWalkIn) 'customerId': customer.id,
+      },
+    );
+    final cartId = (createCartResponse.data as Map<String, dynamic>)['id'] as String;
+
+    // 2. Add each item to the POS cart (server validates stock & resolves SKU/price)
     for (final item in items) {
       await _dio.post(
-        '/api/v1/cart/items',
+        '/api/v1/pos/carts/$cartId/items',
         data: {
-          'customerId': customer.id,
+          'productId': item.productId,
           'productVariantId': item.productVariantId,
           'quantity': item.quantity,
         },
       );
     }
 
-    // 2. Start Checkout
-    final startCheckoutResponse = await _dio.post(
-      '/api/v1/checkout',
-      data: {'customerId': customer.id},
-    );
-    final checkoutId = startCheckoutResponse.data['id'] as String;
-
-    // 3. Attach default store address
-    await _dio.put(
-      '/api/v1/checkout/$checkoutId/shipping-address',
+    // 3. Complete POS checkout atomically (creates Order, Reservation, Payment, Tax Invoice)
+    final checkoutResponse = await _dio.post(
+      '/api/v1/pos/carts/$cartId/checkout',
       data: {
-        'customerId': customer.id,
-        'fullName': customer.fullName,
-        'phoneNumber': customer.phoneNumber.isEmpty ? '0000000000' : customer.phoneNumber,
-        'line1': 'WOVZO Store Terminal',
-        'city': 'Store Location',
-        'state': 'State',
-        'pinCode': '000000',
-        'country': 'India',
+        'paymentMethod': paymentMethod,
+        'notes': 'In-store POS checkout ($paymentMethodName)',
       },
     );
 
-    // 4. Complete Checkout
-    await _dio.post(
-      '/api/v1/checkout/$checkoutId/complete',
-      data: {'customerId': customer.id},
-    );
-
-    // 5. Place Order
-    final placeOrderResponse = await _dio.post(
-      '/api/v1/orders',
-      data: {
-        'customerId': customer.id,
-        'checkoutId': checkoutId,
-      },
-    );
-    final orderId = placeOrderResponse.data['id'] as String;
-    final orderNumber = placeOrderResponse.data['orderNumber'] as String? ?? 'WVZ-POS';
-    final computedTotal = items.fold<double>(0.0, (sum, i) => sum + i.lineTotal);
-    final grandTotal = (placeOrderResponse.data['summary']?['grandTotal'] as num?)?.toDouble() ?? computedTotal;
-
-    // 6. Confirm Order
-    await _dio.post(
-      '/api/v1/orders/$orderId/confirm',
-      data: {'comment': 'Instant POS store checkout'},
-    );
-
-    // 7. Initiate Payment
-    await _dio.post(
-      '/api/v1/payments',
-      data: {
-        'orderId': orderId,
-        'method': paymentMethod,
-        'provider': 'StorePOS',
-      },
-    );
-
-    return PosSaleResultModel(
-      orderId: orderId,
-      orderNumber: orderNumber,
-      grandTotal: grandTotal,
-      paymentMethod: paymentMethod,
-      paymentMethodName: paymentMethodName,
-      createdAt: DateTime.now(),
+    return PosSaleResultModel.fromJson(
+      checkoutResponse.data as Map<String, dynamic>,
+      fallbackPaymentMethod: paymentMethod,
     );
   }
 

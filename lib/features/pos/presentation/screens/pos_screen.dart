@@ -483,17 +483,17 @@ class _PosScreenState extends State<PosScreen> {
                           children: [
                             ChoiceChip(
                               label: const Text('Cash'),
-                              selected: state.selectedPaymentMethod == 1,
-                              onSelected: state.isSubmitting
-                                  ? null
-                                  : (_) => context.read<PosCubit>().selectPaymentMethod(1, 'Cash'),
-                            ),
-                            ChoiceChip(
-                              label: const Text('UPI'),
                               selected: state.selectedPaymentMethod == 2,
                               onSelected: state.isSubmitting
                                   ? null
-                                  : (_) => context.read<PosCubit>().selectPaymentMethod(2, 'UPI'),
+                                  : (_) => context.read<PosCubit>().selectPaymentMethod(2, 'Cash'),
+                            ),
+                            ChoiceChip(
+                              label: const Text('UPI'),
+                              selected: state.selectedPaymentMethod == 4,
+                              onSelected: state.isSubmitting
+                                  ? null
+                                  : (_) => context.read<PosCubit>().selectPaymentMethod(4, 'UPI'),
                             ),
                             ChoiceChip(
                               label: const Text('Card'),
@@ -501,6 +501,13 @@ class _PosScreenState extends State<PosScreen> {
                               onSelected: state.isSubmitting
                                   ? null
                                   : (_) => context.read<PosCubit>().selectPaymentMethod(3, 'Card'),
+                            ),
+                            ChoiceChip(
+                              label: const Text('Wallet'),
+                              selected: state.selectedPaymentMethod == 6,
+                              onSelected: state.isSubmitting
+                                  ? null
+                                  : (_) => context.read<PosCubit>().selectPaymentMethod(6, 'Wallet'),
                             ),
                           ],
                         ),

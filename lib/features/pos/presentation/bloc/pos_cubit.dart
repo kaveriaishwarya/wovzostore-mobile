@@ -128,7 +128,7 @@ class PosCubit extends Cubit<PosState> {
   }
 
   Future<void> completeSale() async {
-    if (state.cartItems.isEmpty) return;
+    if (state.isSubmitting || state.cartItems.isEmpty) return;
 
     emit(state.copyWith(status: PosStatus.submitting));
     try {
