@@ -32,6 +32,9 @@ class NotificationNavigator {
             ? '/business/customers/$refId'
             : '/business/customers';
       case 'supportticket':
+        return (refId != null && refId.isNotEmpty)
+            ? '/business/support/$refId'
+            : '/business/support';
       case 'review':
       default:
         return null;
@@ -42,6 +45,7 @@ class NotificationNavigator {
     if (path == '/business/dashboard' ||
         path == '/business/orders' ||
         path == '/business/returns' ||
+        path == '/business/support' ||
         path == '/business/products' ||
         path == '/business/customers' ||
         path == '/business/analytics' ||
@@ -53,9 +57,11 @@ class NotificationNavigator {
 
     final orderDetail = RegExp(r'^/business/orders/[^/]+$');
     final returnDetail = RegExp(r'^/business/returns/[^/]+$');
+    final supportDetail = RegExp(r'^/business/support/[^/]+$');
     final customerDetail = RegExp(r'^/business/customers/[^/]+$');
     return orderDetail.hasMatch(path) ||
         returnDetail.hasMatch(path) ||
+        supportDetail.hasMatch(path) ||
         customerDetail.hasMatch(path);
   }
 }

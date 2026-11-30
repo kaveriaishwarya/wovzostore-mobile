@@ -31,6 +31,11 @@ import '../../features/merchant_notifications/data/datasources/notification_remo
 import '../../features/merchant_notifications/data/repositories/notification_repository_impl.dart';
 import '../../features/merchant_notifications/domain/repositories/notification_repository.dart';
 import '../../features/merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
+import '../../features/merchant_support/data/datasources/merchant_support_remote_datasource.dart';
+import '../../features/merchant_support/data/repositories/merchant_support_repository_impl.dart';
+import '../../features/merchant_support/domain/repositories/merchant_support_repository.dart';
+import '../../features/merchant_support/presentation/bloc/merchant_support_detail_cubit.dart';
+import '../../features/merchant_support/presentation/bloc/merchant_support_list_cubit.dart';
 import '../../features/catalog/data/datasources/catalog_remote_datasource.dart';
 import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
 import '../../features/catalog/domain/repositories/catalog_repository.dart';
@@ -629,6 +634,39 @@ void setupInjection({
   setupMerchantReturnsInjection(dioInstance: dioInstance);
   setupCustomerOnboardingInjection(dioInstance: dioInstance);
   setupMerchantNotificationsInjection(dioInstance: dioInstance);
+  setupMerchantSupportInjection(dioInstance: dioInstance);
+}
+
+void setupMerchantSupportInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<MerchantSupportRemoteDataSource>()) {
+    sl.registerLazySingleton<MerchantSupportRemoteDataSource>(
+      () => MerchantSupportRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantSupportRepository>()) {
+    sl.registerLazySingleton<MerchantSupportRepository>(
+      () => MerchantSupportRepositoryImpl(
+        remoteDataSource: sl<MerchantSupportRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantSupportListCubit>()) {
+    sl.registerLazySingleton<MerchantSupportListCubit>(
+      () => MerchantSupportListCubit(
+        repository: sl<MerchantSupportRepository>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantSupportDetailCubit>()) {
+    sl.registerFactory<MerchantSupportDetailCubit>(
+      () => MerchantSupportDetailCubit(
+        repository: sl<MerchantSupportRepository>(),
+      ),
+    );
+  }
 }
 
 void setupMerchantNotificationsInjection({Dio? dioInstance}) {

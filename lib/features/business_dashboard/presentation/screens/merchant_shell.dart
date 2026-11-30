@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
+import '../../../merchant_support/presentation/bloc/merchant_support_list_cubit.dart';
 import '../../../store_context/presentation/bloc/store_context_cubit.dart';
 import '../../../store_context/presentation/bloc/store_context_state.dart';
 
@@ -43,24 +44,32 @@ class _MerchantShellState extends State<MerchantShell> {
   }
 
   void _syncNotificationsContext() {
-    if (!sl.isRegistered<MerchantNotificationsCubit>()) return;
-
-    final notificationsCubit = sl<MerchantNotificationsCubit>();
     final authState = sl.isRegistered<AuthCubit>() ? sl<AuthCubit>().state : null;
     final storeState =
         sl.isRegistered<StoreContextCubit>() ? sl<StoreContextCubit>().state : null;
-
-    if (authState == null || !authState.isAuthenticated || authState.user == null) {
-      notificationsCubit.clear();
-      return;
-    }
-
+    final isAuth =
+        authState != null && authState.isAuthenticated && authState.user != null;
+    final userId = isAuth ? authState.user!.userId : null;
     final storeId =
         storeState is StoreContextLoaded ? storeState.activeStoreId : null;
-    notificationsCubit.syncContext(
-      userId: authState.user!.userId,
-      storeId: storeId,
-    );
+
+    if (sl.isRegistered<MerchantNotificationsCubit>()) {
+      final notificationsCubit = sl<MerchantNotificationsCubit>();
+      if (!isAuth) {
+        notificationsCubit.clear();
+      } else {
+        notificationsCubit.syncContext(userId: userId, storeId: storeId);
+      }
+    }
+
+    if (sl.isRegistered<MerchantSupportListCubit>()) {
+      final supportCubit = sl<MerchantSupportListCubit>();
+      if (!isAuth) {
+        supportCubit.clear();
+      } else {
+        supportCubit.syncContext(userId: userId, storeId: storeId);
+      }
+    }
   }
 
   int _calculateSelectedIndex(BuildContext context) {

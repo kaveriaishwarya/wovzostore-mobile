@@ -13,6 +13,7 @@ class QuickActionGrid extends StatelessWidget {
   final VoidCallback? onSuppliersTap;
   final VoidCallback? onPurchasesTap;
   final VoidCallback? onStockMovementsTap;
+  final VoidCallback? onSupportTap;
 
   const QuickActionGrid({
     super.key,
@@ -28,6 +29,7 @@ class QuickActionGrid extends StatelessWidget {
     this.onSuppliersTap,
     this.onPurchasesTap,
     this.onStockMovementsTap,
+    this.onSupportTap,
   });
 
   @override
@@ -46,6 +48,7 @@ class QuickActionGrid extends StatelessWidget {
       _ActionItem('Analytics', Icons.analytics_outlined, theme.colorScheme.primary, onAnalyticsTap),
       _ActionItem('Settings', Icons.settings_outlined, theme.colorScheme.primary, onSettingsTap),
       _ActionItem('Staff', Icons.manage_accounts_outlined, theme.colorScheme.primary, onStaffTap),
+      _ActionItem('Support', Icons.support_agent_outlined, theme.colorScheme.primary, onSupportTap),
     ];
 
     return Column(

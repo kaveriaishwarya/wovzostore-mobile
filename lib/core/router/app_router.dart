@@ -31,6 +31,8 @@ import '../../features/catalog/presentation/screens/product_list_screen.dart';
 
 import '../../features/business_dashboard/presentation/screens/merchant_dashboard_screen.dart';
 import '../../features/merchant_notifications/presentation/screens/merchant_notifications_screen.dart';
+import '../../features/merchant_support/presentation/screens/merchant_support_detail_screen.dart';
+import '../../features/merchant_support/presentation/screens/merchant_support_list_screen.dart';
 import '../../features/merchant_products/presentation/screens/merchant_product_form_screen.dart';
 import '../../features/merchant_products/presentation/screens/merchant_product_list_screen.dart';
 import '../../features/merchant_orders/presentation/screens/merchant_order_detail_screen.dart';
@@ -540,11 +542,27 @@ class AppRouter {
                 onPurchasesTap: () => context.push('/business/purchases'),
                 onStockMovementsTap: () => context.push('/business/inventory/stock-movements'),
                 onNotificationsTap: () => context.push('/business/notifications'),
+                onSupportTap: () => context.push('/business/support'),
               ),
             ),
             GoRoute(
               path: 'notifications',
               builder: (context, state) => const MerchantNotificationsScreen(),
+            ),
+            GoRoute(
+              path: 'support',
+              builder: (context, state) => MerchantSupportListScreen(
+                onTicketTap: (id) => context.push('/business/support/$id'),
+              ),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final ticketId = state.pathParameters['id']!;
+                    return MerchantSupportDetailScreen(ticketId: ticketId);
+                  },
+                ),
+              ],
             ),
             GoRoute(
               path: 'analytics',

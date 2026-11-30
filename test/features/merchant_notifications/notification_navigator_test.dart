@@ -22,7 +22,7 @@ void main() {
       );
     }
 
-    test('resolves supported order, return, inventory, and product routes', () {
+    test('resolves supported order, return, support, inventory, and product routes', () {
       expect(
         NotificationNavigator.resolveRoute(
           buildNotification(actionUrl: '/business/orders/ord-1'),
@@ -34,6 +34,16 @@ void main() {
           buildNotification(actionUrl: '/business/returns/ret-1'),
         ),
         '/business/returns/ret-1',
+      );
+      expect(
+        NotificationNavigator.resolveRoute(
+          buildNotification(
+            actionUrl: '/business/support/t1',
+            referenceType: 'SupportTicket',
+            referenceId: 't1',
+          ),
+        ),
+        '/business/support/t1',
       );
       expect(
         NotificationNavigator.resolveRoute(
@@ -50,16 +60,6 @@ void main() {
     });
 
     test('returns null safely for unsupported mobile destinations', () {
-      expect(
-        NotificationNavigator.resolveRoute(
-          buildNotification(
-            actionUrl: '/business/support/t1',
-            referenceType: 'SupportTicket',
-            referenceId: 't1',
-          ),
-        ),
-        isNull,
-      );
       expect(
         NotificationNavigator.resolveRoute(
           buildNotification(referenceType: 'Review', referenceId: 'r1'),
