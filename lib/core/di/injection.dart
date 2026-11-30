@@ -117,6 +117,12 @@ import '../../features/merchant_reviews/domain/repositories/merchant_reviews_rep
 import '../../features/merchant_reviews/presentation/bloc/merchant_review_detail_cubit.dart';
 import '../../features/merchant_reviews/presentation/bloc/merchant_reviews_cubit.dart';
 
+import '../../features/merchant_banners/data/datasources/merchant_banners_remote_datasource.dart';
+import '../../features/merchant_banners/data/repositories/merchant_banners_repository_impl.dart';
+import '../../features/merchant_banners/domain/repositories/merchant_banners_repository.dart';
+import '../../features/merchant_banners/presentation/bloc/merchant_banner_detail_cubit.dart';
+import '../../features/merchant_banners/presentation/bloc/merchant_banners_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 void setupCoreInjection({
@@ -649,6 +655,7 @@ void setupInjection({
   setupMerchantSupportInjection(dioInstance: dioInstance);
   setupMerchantPromotionsInjection(dioInstance: dioInstance);
   setupMerchantReviewsInjection(dioInstance: dioInstance);
+  setupMerchantBannersInjection(dioInstance: dioInstance);
 }
 
 void setupMerchantSupportInjection({Dio? dioInstance}) {
@@ -816,6 +823,38 @@ void setupMerchantReviewsInjection({Dio? dioInstance}) {
     sl.registerFactory<MerchantReviewDetailCubit>(
       () => MerchantReviewDetailCubit(
         repository: sl<MerchantReviewsRepository>(),
+      ),
+    );
+  }
+}
+
+void setupMerchantBannersInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<MerchantBannersRemoteDataSource>()) {
+    sl.registerLazySingleton<MerchantBannersRemoteDataSource>(
+      () => MerchantBannersRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantBannersRepository>()) {
+    sl.registerLazySingleton<MerchantBannersRepository>(
+      () => MerchantBannersRepositoryImpl(
+        remoteDataSource: sl<MerchantBannersRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantBannersCubit>()) {
+    sl.registerLazySingleton<MerchantBannersCubit>(
+      () => MerchantBannersCubit(
+        repository: sl<MerchantBannersRepository>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantBannerDetailCubit>()) {
+    sl.registerFactory<MerchantBannerDetailCubit>(
+      () => MerchantBannerDetailCubit(
+        repository: sl<MerchantBannersRepository>(),
       ),
     );
   }

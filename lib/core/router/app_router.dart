@@ -57,6 +57,9 @@ import '../../features/merchant_promotions/presentation/screens/merchant_promoti
 import '../../features/merchant_promotions/presentation/screens/merchant_promotions_list_screen.dart';
 import '../../features/merchant_reviews/presentation/screens/merchant_review_detail_screen.dart';
 import '../../features/merchant_reviews/presentation/screens/merchant_reviews_list_screen.dart';
+import '../../features/merchant_banners/presentation/screens/merchant_banner_detail_screen.dart';
+import '../../features/merchant_banners/presentation/screens/merchant_banner_form_screen.dart';
+import '../../features/merchant_banners/presentation/screens/merchant_banners_list_screen.dart';
 
 import '../../features/store_context/presentation/bloc/store_context_cubit.dart';
 import '../../features/store_context/presentation/bloc/store_context_state.dart';
@@ -551,6 +554,7 @@ class AppRouter {
                 onPromotionsTap: () => context.push('/business/promotions'),
                 onCouponsTap: () => context.push('/business/coupons'),
                 onReviewsTap: () => context.push('/business/reviews'),
+                onBannersTap: () => context.push('/business/banners'),
               ),
             ),
             GoRoute(
@@ -824,6 +828,40 @@ class AppRouter {
                     final reviewId = state.pathParameters['id']!;
                     return MerchantReviewDetailScreen(reviewId: reviewId);
                   },
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'banners',
+              builder: (context, state) => MerchantBannersListScreen(
+                onBannerTap: (id) => context.push('/business/banners/$id'),
+                onCreateTap: () => context.push('/business/banners/new'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => MerchantBannerFormScreen(
+                    onSaved: (id) => context.go('/business/banners/$id'),
+                  ),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final bannerId = state.pathParameters['id']!;
+                    return MerchantBannerDetailScreen(
+                      bannerId: bannerId,
+                      onEditTap: (id) => context.push('/business/banners/$id/edit'),
+                    );
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (context, state) {
+                        final bannerId = state.pathParameters['id']!;
+                        return MerchantBannerFormScreen(bannerId: bannerId);
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),

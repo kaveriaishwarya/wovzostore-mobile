@@ -6,6 +6,7 @@ import '../../../../core/di/injection.dart';
 import '../../../auth/presentation/bloc/auth_cubit.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../../merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
+import '../../../merchant_banners/presentation/bloc/merchant_banners_cubit.dart';
 import '../../../merchant_promotions/presentation/bloc/merchant_promotions_cubit.dart';
 import '../../../merchant_reviews/presentation/bloc/merchant_reviews_cubit.dart';
 import '../../../merchant_support/presentation/bloc/merchant_support_list_cubit.dart';
@@ -88,6 +89,15 @@ class _MerchantShellState extends State<MerchantShell> {
         reviewsCubit.clear();
       } else {
         reviewsCubit.syncContext(userId: userId, storeId: storeId);
+      }
+    }
+
+    if (sl.isRegistered<MerchantBannersCubit>()) {
+      final bannersCubit = sl<MerchantBannersCubit>();
+      if (!isAuth) {
+        bannersCubit.clear();
+      } else {
+        bannersCubit.syncContext(userId: userId, storeId: storeId);
       }
     }
   }
