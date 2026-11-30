@@ -1,10 +1,67 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/di/injection.dart';
+import '../../../auth/presentation/bloc/auth_cubit.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
+import '../../../store_context/presentation/bloc/store_context_cubit.dart';
+import '../../../store_context/presentation/bloc/store_context_state.dart';
 
-class MerchantShell extends StatelessWidget {
+class MerchantShell extends StatefulWidget {
   final Widget child;
 
   const MerchantShell({super.key, required this.child});
+
+  @override
+  State<MerchantShell> createState() => _MerchantShellState();
+}
+
+class _MerchantShellState extends State<MerchantShell> {
+  StreamSubscription<AuthState>? _authSub;
+  StreamSubscription<StoreContextState>? _storeSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncNotificationsContext();
+
+    if (sl.isRegistered<AuthCubit>()) {
+      _authSub = sl<AuthCubit>().stream.listen((_) => _syncNotificationsContext());
+    }
+    if (sl.isRegistered<StoreContextCubit>()) {
+      _storeSub = sl<StoreContextCubit>().stream.listen((_) => _syncNotificationsContext());
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _storeSub?.cancel();
+    super.dispose();
+  }
+
+  void _syncNotificationsContext() {
+    if (!sl.isRegistered<MerchantNotificationsCubit>()) return;
+
+    final notificationsCubit = sl<MerchantNotificationsCubit>();
+    final authState = sl.isRegistered<AuthCubit>() ? sl<AuthCubit>().state : null;
+    final storeState =
+        sl.isRegistered<StoreContextCubit>() ? sl<StoreContextCubit>().state : null;
+
+    if (authState == null || !authState.isAuthenticated || authState.user == null) {
+      notificationsCubit.clear();
+      return;
+    }
+
+    final storeId =
+        storeState is StoreContextLoaded ? storeState.activeStoreId : null;
+    notificationsCubit.syncContext(
+      userId: authState.user!.userId,
+      storeId: storeId,
+    );
+  }
 
   int _calculateSelectedIndex(BuildContext context) {
     final String location = GoRouterState.of(context).uri.path;
@@ -46,8 +103,8 @@ class MerchantShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: child,
+    final scaffold = Scaffold(
+      body: widget.child,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _calculateSelectedIndex(context),
         onTap: (index) => _onItemTapped(index, context),
@@ -81,5 +138,13 @@ class MerchantShell extends StatelessWidget {
         ],
       ),
     );
+
+    if (sl.isRegistered<MerchantNotificationsCubit>()) {
+      return BlocProvider<MerchantNotificationsCubit>.value(
+        value: sl<MerchantNotificationsCubit>(),
+        child: scaffold,
+      );
+    }
+    return scaffold;
   }
 }

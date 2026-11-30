@@ -27,6 +27,10 @@ import '../../features/analytics/presentation/bloc/category_brand_cubit.dart';
 import '../../features/analytics/presentation/bloc/customer_analytics_cubit.dart';
 import '../../features/analytics/presentation/bloc/inventory_report_cubit.dart';
 import '../../features/business_dashboard/presentation/bloc/merchant_dashboard_cubit.dart';
+import '../../features/merchant_notifications/data/datasources/notification_remote_datasource.dart';
+import '../../features/merchant_notifications/data/repositories/notification_repository_impl.dart';
+import '../../features/merchant_notifications/domain/repositories/notification_repository.dart';
+import '../../features/merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
 import '../../features/catalog/data/datasources/catalog_remote_datasource.dart';
 import '../../features/catalog/data/repositories/catalog_repository_impl.dart';
 import '../../features/catalog/domain/repositories/catalog_repository.dart';
@@ -624,6 +628,31 @@ void setupInjection({
   setupStoreContextInjection(dioInstance: dioInstance);
   setupMerchantReturnsInjection(dioInstance: dioInstance);
   setupCustomerOnboardingInjection(dioInstance: dioInstance);
+  setupMerchantNotificationsInjection(dioInstance: dioInstance);
+}
+
+void setupMerchantNotificationsInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<NotificationRemoteDataSource>()) {
+    sl.registerLazySingleton<NotificationRemoteDataSource>(
+      () => NotificationRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<NotificationRepository>()) {
+    sl.registerLazySingleton<NotificationRepository>(
+      () => NotificationRepositoryImpl(
+        remoteDataSource: sl<NotificationRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantNotificationsCubit>()) {
+    sl.registerLazySingleton<MerchantNotificationsCubit>(
+      () => MerchantNotificationsCubit(
+        repository: sl<NotificationRepository>(),
+      ),
+    );
+  }
 }
 
 void setupMerchantReturnsInjection({Dio? dioInstance}) {

@@ -30,6 +30,7 @@ import '../../features/catalog/presentation/screens/product_details_screen.dart'
 import '../../features/catalog/presentation/screens/product_list_screen.dart';
 
 import '../../features/business_dashboard/presentation/screens/merchant_dashboard_screen.dart';
+import '../../features/merchant_notifications/presentation/screens/merchant_notifications_screen.dart';
 import '../../features/merchant_products/presentation/screens/merchant_product_form_screen.dart';
 import '../../features/merchant_products/presentation/screens/merchant_product_list_screen.dart';
 import '../../features/merchant_orders/presentation/screens/merchant_order_detail_screen.dart';
@@ -538,7 +539,12 @@ class AppRouter {
                 onSuppliersTap: () => context.push('/business/suppliers'),
                 onPurchasesTap: () => context.push('/business/purchases'),
                 onStockMovementsTap: () => context.push('/business/inventory/stock-movements'),
+                onNotificationsTap: () => context.push('/business/notifications'),
               ),
+            ),
+            GoRoute(
+              path: 'notifications',
+              builder: (context, state) => const MerchantNotificationsScreen(),
             ),
             GoRoute(
               path: 'analytics',

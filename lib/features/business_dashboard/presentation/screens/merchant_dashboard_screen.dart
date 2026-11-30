@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
+import '../../../merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
+import '../../../merchant_notifications/presentation/widgets/notification_bell_button.dart';
 import '../../../store_context/presentation/bloc/store_context_cubit.dart';
 import '../../../store_context/presentation/bloc/store_context_state.dart';
 import '../bloc/merchant_dashboard_cubit.dart';
@@ -23,6 +25,7 @@ class MerchantDashboardScreen extends StatelessWidget {
   final VoidCallback? onSuppliersTap;
   final VoidCallback? onPurchasesTap;
   final VoidCallback? onStockMovementsTap;
+  final VoidCallback? onNotificationsTap;
 
   const MerchantDashboardScreen({
     super.key,
@@ -39,6 +42,7 @@ class MerchantDashboardScreen extends StatelessWidget {
     this.onSuppliersTap,
     this.onPurchasesTap,
     this.onStockMovementsTap,
+    this.onNotificationsTap,
   });
 
   @override
@@ -65,10 +69,20 @@ class MerchantDashboardScreen extends StatelessWidget {
             },
           ),
           actions: [
+            if (sl.isRegistered<MerchantNotificationsCubit>() ||
+                context.findAncestorWidgetOfExactType<BlocProvider<MerchantNotificationsCubit>>() != null)
+              NotificationBellButton(
+                onPressed: onNotificationsTap ?? () {},
+              ),
             Builder(
               builder: (ctx) => IconButton(
                 icon: const Icon(Icons.refresh),
-                onPressed: () => ctx.read<MerchantDashboardCubit>().loadDashboard(),
+                onPressed: () {
+                  ctx.read<MerchantDashboardCubit>().loadDashboard();
+                  if (sl.isRegistered<MerchantNotificationsCubit>()) {
+                    sl<MerchantNotificationsCubit>().fetchUnreadCount();
+                  }
+                },
                 tooltip: 'Refresh Dashboard',
               ),
             ),
