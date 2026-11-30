@@ -14,6 +14,8 @@ class QuickActionGrid extends StatelessWidget {
   final VoidCallback? onPurchasesTap;
   final VoidCallback? onStockMovementsTap;
   final VoidCallback? onSupportTap;
+  final VoidCallback? onPromotionsTap;
+  final VoidCallback? onCouponsTap;
 
   const QuickActionGrid({
     super.key,
@@ -30,6 +32,8 @@ class QuickActionGrid extends StatelessWidget {
     this.onPurchasesTap,
     this.onStockMovementsTap,
     this.onSupportTap,
+    this.onPromotionsTap,
+    this.onCouponsTap,
   });
 
   @override
@@ -49,6 +53,8 @@ class QuickActionGrid extends StatelessWidget {
       _ActionItem('Settings', Icons.settings_outlined, theme.colorScheme.primary, onSettingsTap),
       _ActionItem('Staff', Icons.manage_accounts_outlined, theme.colorScheme.primary, onStaffTap),
       _ActionItem('Support', Icons.support_agent_outlined, theme.colorScheme.primary, onSupportTap),
+      _ActionItem('Promotions', Icons.campaign_outlined, theme.colorScheme.primary, onPromotionsTap),
+      _ActionItem('Coupons', Icons.confirmation_number_outlined, theme.colorScheme.primary, onCouponsTap),
     ];
 
     return Column(

@@ -52,6 +52,9 @@ import '../../features/merchant_purchases/presentation/screens/merchant_purchase
 import '../../features/merchant_purchases/presentation/screens/merchant_purchase_detail_screen.dart';
 import '../../features/merchant_purchases/presentation/screens/goods_receiving_screen.dart';
 import '../../features/merchant_purchases/presentation/screens/stock_movement_list_screen.dart';
+import '../../features/merchant_promotions/presentation/screens/merchant_promotion_detail_screen.dart';
+import '../../features/merchant_promotions/presentation/screens/merchant_promotion_form_screen.dart';
+import '../../features/merchant_promotions/presentation/screens/merchant_promotions_list_screen.dart';
 
 import '../../features/store_context/presentation/bloc/store_context_cubit.dart';
 import '../../features/store_context/presentation/bloc/store_context_state.dart';
@@ -543,6 +546,8 @@ class AppRouter {
                 onStockMovementsTap: () => context.push('/business/inventory/stock-movements'),
                 onNotificationsTap: () => context.push('/business/notifications'),
                 onSupportTap: () => context.push('/business/support'),
+                onPromotionsTap: () => context.push('/business/promotions'),
+                onCouponsTap: () => context.push('/business/coupons'),
               ),
             ),
             GoRoute(
@@ -723,6 +728,84 @@ class AppRouter {
                     final returnId = state.pathParameters['id']!;
                     return MerchantReturnDetailScreen(returnId: returnId);
                   },
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'promotions',
+              builder: (context, state) => MerchantPromotionsListScreen(
+                couponsOnly: false,
+                onPromotionTap: (id) => context.push('/business/promotions/$id'),
+                onCreateTap: () => context.push('/business/promotions/new'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => MerchantPromotionFormScreen(
+                    couponsOnly: false,
+                    onSaved: (id) => context.go('/business/promotions/$id'),
+                  ),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final promoId = state.pathParameters['id']!;
+                    return MerchantPromotionDetailScreen(
+                      promotionId: promoId,
+                      onEditTap: (id) => context.push('/business/promotions/$id/edit'),
+                    );
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (context, state) {
+                        final promoId = state.pathParameters['id']!;
+                        return MerchantPromotionFormScreen(
+                          promotionId: promoId,
+                          couponsOnly: false,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'coupons',
+              builder: (context, state) => MerchantPromotionsListScreen(
+                couponsOnly: true,
+                onPromotionTap: (id) => context.push('/business/coupons/$id'),
+                onCreateTap: () => context.push('/business/coupons/new'),
+              ),
+              routes: [
+                GoRoute(
+                  path: 'new',
+                  builder: (context, state) => MerchantPromotionFormScreen(
+                    couponsOnly: true,
+                    onSaved: (id) => context.go('/business/coupons/$id'),
+                  ),
+                ),
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final couponId = state.pathParameters['id']!;
+                    return MerchantPromotionDetailScreen(
+                      promotionId: couponId,
+                      onEditTap: (id) => context.push('/business/coupons/$id/edit'),
+                    );
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'edit',
+                      builder: (context, state) {
+                        final couponId = state.pathParameters['id']!;
+                        return MerchantPromotionFormScreen(
+                          promotionId: couponId,
+                          couponsOnly: true,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),

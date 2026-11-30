@@ -105,6 +105,12 @@ import '../../features/customer_onboarding/data/datasources/customer_remote_data
 import '../../features/customer_onboarding/domain/repositories/customer_onboarding_repository.dart';
 import '../../features/customer_onboarding/presentation/bloc/customer_onboarding_cubit.dart';
 
+import '../../features/merchant_promotions/data/datasources/merchant_promotions_remote_datasource.dart';
+import '../../features/merchant_promotions/data/repositories/merchant_promotions_repository_impl.dart';
+import '../../features/merchant_promotions/domain/repositories/merchant_promotions_repository.dart';
+import '../../features/merchant_promotions/presentation/bloc/merchant_promotion_detail_cubit.dart';
+import '../../features/merchant_promotions/presentation/bloc/merchant_promotions_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 void setupCoreInjection({
@@ -635,6 +641,7 @@ void setupInjection({
   setupCustomerOnboardingInjection(dioInstance: dioInstance);
   setupMerchantNotificationsInjection(dioInstance: dioInstance);
   setupMerchantSupportInjection(dioInstance: dioInstance);
+  setupMerchantPromotionsInjection(dioInstance: dioInstance);
 }
 
 void setupMerchantSupportInjection({Dio? dioInstance}) {
@@ -739,6 +746,38 @@ void setupCustomerOnboardingInjection({Dio? dioInstance}) {
   if (!sl.isRegistered<CustomerOnboardingCubit>()) {
     sl.registerFactory<CustomerOnboardingCubit>(
       () => CustomerOnboardingCubit(repository: sl<CustomerOnboardingRepository>()),
+    );
+  }
+}
+
+void setupMerchantPromotionsInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<MerchantPromotionsRemoteDataSource>()) {
+    sl.registerLazySingleton<MerchantPromotionsRemoteDataSource>(
+      () => MerchantPromotionsRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantPromotionsRepository>()) {
+    sl.registerLazySingleton<MerchantPromotionsRepository>(
+      () => MerchantPromotionsRepositoryImpl(
+        remoteDataSource: sl<MerchantPromotionsRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantPromotionsCubit>()) {
+    sl.registerLazySingleton<MerchantPromotionsCubit>(
+      () => MerchantPromotionsCubit(
+        repository: sl<MerchantPromotionsRepository>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantPromotionDetailCubit>()) {
+    sl.registerFactory<MerchantPromotionDetailCubit>(
+      () => MerchantPromotionDetailCubit(
+        repository: sl<MerchantPromotionsRepository>(),
+      ),
     );
   }
 }
