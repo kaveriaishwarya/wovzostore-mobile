@@ -37,6 +37,18 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password) async {
+    try {
+      return await _remoteDataSource.loginWithEmailPassword(email, password);
+    } on DioException catch (e) {
+      throw ApiException.fromDioException(e);
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiUnknownException(message: e.toString());
+    }
+  }
+
+  @override
   Future<UserModel> getCurrentUser() async {
     try {
       return await _remoteDataSource.getMe();

@@ -132,6 +132,54 @@ void main() {
       expect(redirect, isNull);
     });
 
+    test('Support role accessing /business/orders is allowed, but /business/settings and /analytics redirect to /unauthorized', () {
+      const state = AuthState.authenticated(
+        UserModel(userId: 'u1', role: 'Support'),
+      );
+
+      expect(
+        AppRouter.guardBusinessRoute(
+          location: '/business/orders',
+          isAuthenticated: true,
+          userRole: AppRole.support,
+        ),
+        isNull,
+      );
+
+      expect(
+        AppRouter.guardBusinessRoute(
+          location: '/business/settings',
+          isAuthenticated: true,
+          userRole: AppRole.support,
+        ),
+        '/unauthorized',
+      );
+
+      expect(
+        AppRouter.handleRedirect(
+          location: '/analytics',
+          authState: state,
+          isMocked: false,
+          storeContextState: const StoreContextLoaded(availableStores: [], activeStoreId: null, activeStore: null),
+        ),
+        '/unauthorized',
+      );
+    });
+
+    test('Unknown role when authenticated redirects to /unauthorized', () {
+      const state = AuthState.authenticated(
+        UserModel(userId: 'u1', role: 'UnknownRole'),
+      );
+
+      final redirect = AppRouter.handleRedirect(
+        location: '/business/dashboard',
+        authState: state,
+        isMocked: false,
+      );
+
+      expect(redirect, '/unauthorized');
+    });
+
     test('mocked router compatibility mode preserves Analytics route guards', () {
       expect(
         AppRouter.guardAnalyticsRoute(

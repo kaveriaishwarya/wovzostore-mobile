@@ -58,6 +58,30 @@ class FakeAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   @override
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password) async {
+    if (shouldThrowDioException) {
+      throw DioException(
+        requestOptions: RequestOptions(path: '/api/v1/auth/admin/login'),
+        response: Response(
+          requestOptions: RequestOptions(path: '/api/v1/auth/admin/login'),
+          statusCode: dioStatusCode,
+          data: {'detail': 'Invalid email or password.'},
+        ),
+        type: DioExceptionType.badResponse,
+      );
+    }
+
+    return const AuthResponseModel(
+      accessToken: 'admin_access_123',
+      accessTokenExpiresAt: '2026-08-26T22:00:00Z',
+      refreshToken: 'admin_refresh_456',
+      refreshTokenExpiresAt: '2026-09-26T22:00:00Z',
+      isNewUser: false,
+      user: UserModel(userId: 'adm_1', role: 'Admin', email: 'admin@wovzo.com'),
+    );
+  }
+
+  @override
   Future<UserModel> getMe() async {
     if (shouldThrowDioException) {
       throw DioException(

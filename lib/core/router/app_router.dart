@@ -57,6 +57,14 @@ import '../../features/store_context/presentation/screens/store_discovery_screen
 
 import '../../features/customer_onboarding/presentation/widgets/customer_onboarding_gate.dart';
 
+import '../../features/cart/presentation/screens/cart_screen.dart';
+import '../../features/cart/presentation/bloc/cart_cubit.dart';
+import '../../features/checkout/presentation/screens/checkout_screen.dart';
+import '../../features/checkout/presentation/screens/order_success_screen.dart';
+import '../../features/customer_orders/presentation/screens/customer_orders_screen.dart';
+import '../../features/auth/presentation/screens/customer_profile_screen.dart';
+import '../../features/home/presentation/screens/customer_shell.dart';
+
 import '../auth/auth_role.dart';
 import '../di/injection.dart';
 
@@ -156,7 +164,7 @@ class AppRouter {
       if (userRole == AppRole.customer) {
         return '/home';
       }
-      if (!AuthRoleHelper.canAccessAnalytics(userRole)) {
+      if (!AuthRoleHelper.canAccessBusiness(userRole)) {
         return '/unauthorized';
       }
       if (location.startsWith('/business/settings')) {
@@ -205,6 +213,9 @@ class AppRouter {
 
     // 3. Authenticated User Store Context Resolution
     if (isAuthenticated) {
+      if (!isMocked && userRole == null) {
+        return location == '/unauthorized' ? null : '/unauthorized';
+      }
       if (!isMocked) {
         if (storeContextState is StoreContextInitial) {
           // Initialize store context once authentication is established
@@ -376,37 +387,79 @@ class AppRouter {
             );
           },
         ),
-        GoRoute(
-          path: '/home',
-          builder: (context, state) => CustomerOnboardingGate(
-            child: BlocProvider(
-              create: (_) => sl<CatalogCubit>(),
-              child: HomeScreen(
-                onCategoryTap: (categoryId) {
-                  context.go('/products?categoryId=$categoryId');
-                },
-                onSearchTap: () {
-                  context.go('/products');
-                },
-                onProductTap: (productId) {
-                  context.push('/products/$productId');
-                },
+        ShellRoute(
+          builder: (context, state, child) => CustomerShell(child: child),
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => CustomerOnboardingGate(
+                child: BlocProvider(
+                  create: (_) => sl<CatalogCubit>(),
+                  child: HomeScreen(
+                    onCategoryTap: (categoryId) {
+                      context.go('/products?categoryId=$categoryId');
+                    },
+                    onSearchTap: () {
+                      context.go('/products');
+                    },
+                    onProductTap: (productId) {
+                      context.push('/products/$productId');
+                    },
+                  ),
+                ),
               ),
             ),
+            GoRoute(
+              path: '/categories',
+              builder: (context, state) => CustomerOnboardingGate(
+                child: BlocProvider(
+                  create: (_) => sl<CatalogCubit>(),
+                  child: CategoriesScreen(
+                    onCategoryTap: (categoryId, categoryName) {
+                      context.go('/products?categoryId=$categoryId&categoryName=${Uri.encodeComponent(categoryName)}');
+                    },
+                  ),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/cart',
+              builder: (context, state) => CustomerOnboardingGate(
+                child: BlocProvider(
+                  create: (_) => sl<CartCubit>(),
+                  child: const CartScreen(),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/orders',
+              builder: (context, state) => const CustomerOnboardingGate(
+                child: CustomerOrdersScreen(),
+              ),
+            ),
+            GoRoute(
+              path: '/profile',
+              builder: (context, state) => const CustomerProfileScreen(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/checkout',
+          builder: (context, state) => const CustomerOnboardingGate(
+            child: CheckoutScreen(),
           ),
         ),
         GoRoute(
-          path: '/categories',
-          builder: (context, state) => CustomerOnboardingGate(
-            child: BlocProvider(
-              create: (_) => sl<CatalogCubit>(),
-              child: CategoriesScreen(
-                onCategoryTap: (categoryId, categoryName) {
-                  context.go('/products?categoryId=$categoryId&categoryName=${Uri.encodeComponent(categoryName)}');
-                },
-              ),
-            ),
-          ),
+          path: '/checkout/success',
+          builder: (context, state) {
+            final extra = state.extra as Map<String, dynamic>? ?? {};
+            return OrderSuccessScreen(
+              orderId: extra['orderId'] as String? ?? '',
+              orderNumber: extra['orderNumber'] as String? ?? '',
+              total: (extra['total'] as num?)?.toDouble() ?? 0.0,
+              paymentMethod: extra['paymentMethod'] as String? ?? 'Online',
+            );
+          },
         ),
         GoRoute(
           path: '/products',

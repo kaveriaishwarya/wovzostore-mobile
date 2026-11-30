@@ -84,6 +84,32 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  /// Authenticates a staff/merchant user via email and password, persists tokens,
+  /// and establishes an authenticated session.
+  Future<void> loginWithEmailPassword(String email, String password) async {
+    emit(const AuthState.loading());
+
+    try {
+      final authResponse = await _repository.loginWithEmailPassword(email.trim(), password);
+
+      await _secureStorage.saveTokens(
+        accessToken: authResponse.accessToken,
+        refreshToken: authResponse.refreshToken,
+      );
+
+      try {
+        final currentUser = await _repository.getCurrentUser();
+        emit(AuthState.authenticated(currentUser));
+      } catch (_) {
+        emit(AuthState.authenticated(authResponse.user));
+      }
+    } on ApiException catch (e) {
+      emit(AuthState.error(e.message));
+    } catch (e) {
+      emit(AuthState.error(e.toString()));
+    }
+  }
+
   /// Updates the authenticated user's profile full name.
   Future<void> updateProfile(String fullName) async {
     try {

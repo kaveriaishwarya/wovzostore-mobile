@@ -15,8 +15,12 @@ import '../../../../core/storage/secure_storage_service_test.dart';
 class MockAuthRepository implements AuthRepository {
   bool requestOtpCalled = false;
   bool verifyOtpCalled = false;
+  bool loginWithEmailPasswordCalled = false;
+  bool loginEmailShouldFail = false;
   String? lastPhone;
   String? lastOtp;
+  String? lastEmail;
+  String? lastPassword;
 
   @override
   Future<OtpSentResponseModel> requestOtp(String phone) async {
@@ -41,6 +45,24 @@ class MockAuthRepository implements AuthRepository {
       refreshTokenExpiresAt: '2026-09-26T22:00:00Z',
       isNewUser: false,
       user: UserModel(userId: 'u1', role: 'Customer'),
+    );
+  }
+
+  @override
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password) async {
+    loginWithEmailPasswordCalled = true;
+    lastEmail = email;
+    lastPassword = password;
+    if (loginEmailShouldFail) {
+      throw Exception('Invalid email or password.');
+    }
+    return const AuthResponseModel(
+      accessToken: 'admin_access_123',
+      accessTokenExpiresAt: '2026-08-26T22:00:00Z',
+      refreshToken: 'admin_refresh_456',
+      refreshTokenExpiresAt: '2026-09-26T22:00:00Z',
+      isNewUser: false,
+      user: UserModel(userId: 'a1', role: 'Admin', email: 'admin@wovzo.com'),
     );
   }
 
@@ -138,6 +160,56 @@ void main() {
 
       expect(repository.requestOtpCalled, isTrue);
       expect(repository.lastPhone, '9876543210');
+    });
+
+    testWidgets('LoginScreen Staff Login shows email/password fields, validates empty inputs, toggles password, and submits', (WidgetTester tester) async {
+      await tester.pumpWidget(makeTestableWidget(const LoginScreen()));
+
+      // Switch to Staff Login
+      await tester.tap(find.text('Staff Login'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Merchant & Staff Sign in'), findsOneWidget);
+      expect(find.byKey(const Key('staff_email_field')), findsOneWidget);
+      expect(find.byKey(const Key('staff_password_field')), findsOneWidget);
+      expect(find.text('Sign In'), findsOneWidget);
+
+      // Empty submit triggers validation
+      await tester.tap(find.text('Sign In'));
+      await tester.pump();
+      expect(find.text('Please enter your email address'), findsOneWidget);
+      expect(find.text('Please enter your password'), findsOneWidget);
+      expect(repository.loginWithEmailPasswordCalled, isFalse);
+
+      // Toggle password visibility
+      await tester.tap(find.byKey(const Key('toggle_password_visibility')));
+      await tester.pump();
+      expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+
+      // Enter valid credentials and submit
+      await tester.enterText(find.byKey(const Key('staff_email_field')), 'admin@wovzo.com');
+      await tester.enterText(find.byKey(const Key('staff_password_field')), 'Admin123!');
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+
+      expect(repository.loginWithEmailPasswordCalled, isTrue);
+      expect(repository.lastEmail, 'admin@wovzo.com');
+      expect(repository.lastPassword, 'Admin123!');
+    });
+
+    testWidgets('LoginScreen displays error banner on failed Staff Login', (WidgetTester tester) async {
+      repository.loginEmailShouldFail = true;
+      await tester.pumpWidget(makeTestableWidget(const LoginScreen()));
+
+      await tester.tap(find.text('Staff Login'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('staff_email_field')), 'admin@wovzo.com');
+      await tester.enterText(find.byKey(const Key('staff_password_field')), 'WrongPass');
+      await tester.tap(find.text('Sign In'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Invalid email or password.'), findsOneWidget);
     });
 
     testWidgets('OtpVerificationScreen renders 6 inputs and Verify button', (WidgetTester tester) async {

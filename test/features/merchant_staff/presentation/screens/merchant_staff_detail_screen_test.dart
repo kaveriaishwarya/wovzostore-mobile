@@ -29,6 +29,9 @@ class MockAuthCubit extends Cubit<AuthState> implements AuthCubit {
   @override
   Future<void> verifyOtp(String phone, String otp) async {}
 
+  @override
+  Future<void> loginWithEmailPassword(String email, String password) async {}
+
   Future<void> adminLogin(String email, String password) async {}
 
   @override
@@ -44,6 +47,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<AuthResponseModel> verifyOtp(String phone, String otp) async => throw UnimplementedError();
+
+  @override
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password) async => throw UnimplementedError();
 
   @override
   Future<UserModel> getCurrentUser() async => const UserModel(userId: 'u1', role: 'SuperAdmin');

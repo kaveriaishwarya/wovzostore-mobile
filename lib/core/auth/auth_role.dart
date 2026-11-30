@@ -1,12 +1,20 @@
 /// User roles matching backend `AppRoles`.
 enum AppRole {
   customer,
+  support,
   storeManager,
   admin,
   superAdmin,
 }
 
 class AuthRoleHelper {
+  static const allowedBusinessRoles = {
+    AppRole.support,
+    AppRole.storeManager,
+    AppRole.admin,
+    AppRole.superAdmin,
+  };
+
   static const allowedAnalyticsRoles = {
     AppRole.storeManager,
     AppRole.admin,
@@ -22,6 +30,12 @@ class AuthRoleHelper {
     AppRole.admin,
     AppRole.superAdmin,
   };
+
+  /// Returns true if the provided role is authorized to access Merchant/Business routes.
+  static bool canAccessBusiness(AppRole? role) {
+    if (role == null) return false;
+    return allowedBusinessRoles.contains(role);
+  }
 
   /// Returns true if the provided role is authorized to view Analytics reports.
   static bool canAccessAnalytics(AppRole? role) {
@@ -51,6 +65,8 @@ class AuthRoleHelper {
         return AppRole.admin;
       case 'storemanager':
         return AppRole.storeManager;
+      case 'support':
+        return AppRole.support;
       case 'customer':
         return AppRole.customer;
       default:

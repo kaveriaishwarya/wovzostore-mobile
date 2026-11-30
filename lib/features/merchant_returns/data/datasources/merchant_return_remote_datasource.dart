@@ -18,7 +18,17 @@ class MerchantReturnRemoteDataSourceImpl implements MerchantReturnRemoteDataSour
   @override
   Future<List<dynamic>> getReturns() async {
     final response = await dio.get('/api/v1/returns');
-    return response.data as List<dynamic>;
+    final data = response.data;
+    if (data is List<dynamic>) {
+      return data;
+    }
+    if (data is Map<String, dynamic>) {
+      final items = data['data'] ?? data['items'];
+      if (items is List<dynamic>) {
+        return items;
+      }
+    }
+    return const [];
   }
 
   @override

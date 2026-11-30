@@ -43,16 +43,20 @@ class ApiConfig {
 
     switch (activeEnv) {
       case Environment.development:
-        if (!kIsWeb && Platform.isAndroid) {
-          // Default development LAN IP for physical Android device testing
-          return 'http://192.168.1.38:5162';
-        }
-        return 'http://192.168.1.38:5162';
+        return developmentBaseUrl(isAndroid: !kIsWeb && Platform.isAndroid);
       case Environment.staging:
         return 'https://staging-api.wovzostore.com';
       case Environment.production:
         return 'https://api.wovzostore.com';
     }
+  }
+
+  /// Returns the default development base URL for the current platform.
+  /// Android emulators reach host localhost via `10.0.2.2`, while iOS/desktop/web use `localhost`.
+  /// Physical devices can override via `--dart-define=WOVZO_API_URL=http://<LAN_IP>:5162`.
+  @visibleForTesting
+  static String developmentBaseUrl({required bool isAndroid}) {
+    return isAndroid ? 'http://10.0.2.2:5162' : 'http://localhost:5162';
   }
 
   /// Whether SSL certificate validation bypass should be enabled for dev certificates.

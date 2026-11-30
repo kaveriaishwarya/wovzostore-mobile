@@ -57,6 +57,29 @@ void main() {
       expect(result.user.userId, 'u1');
     });
 
+    test('loginWithEmailPassword sends POST /api/v1/auth/admin/login with email and password', () async {
+      dio.httpClientAdapter = _MockHttpAdapter(
+        (options) {
+          expect(options.method, 'POST');
+          expect(options.path, '/api/v1/auth/admin/login');
+          expect(options.data, {'email': 'admin@wovzo.com', 'password': 'Admin123!'});
+
+          return ResponseBody.fromString(
+            '{"accessToken": "admin_access", "accessTokenExpiresAt": "2026-08-26T22:00:00Z", "refreshToken": "admin_refresh", "refreshTokenExpiresAt": "2026-09-26T22:00:00Z", "isNewUser": false, "user": {"userId": "a1", "role": "Admin", "email": "admin@wovzo.com"}}',
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        },
+      );
+
+      final result = await dataSource.loginWithEmailPassword(' admin@wovzo.com ', 'Admin123!');
+      expect(result.accessToken, 'admin_access');
+      expect(result.refreshToken, 'admin_refresh');
+      expect(result.user.role, 'Admin');
+    });
+
     test('getMe sends GET /api/v1/auth/me', () async {
       dio.httpClientAdapter = _MockHttpAdapter(
         (options) {

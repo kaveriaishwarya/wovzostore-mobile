@@ -12,8 +12,10 @@ import '../../../../core/storage/secure_storage_service_test.dart';
 class MockAuthRepository implements AuthRepository {
   bool requestOtpShouldFail = false;
   bool verifyOtpShouldFail = false;
+  bool loginEmailShouldFail = false;
   bool getMeShouldFail = false;
   bool logoutShouldFail = false;
+  String userRole = 'Customer';
 
   @override
   Future<OtpSentResponseModel> requestOtp(String phone) async {
@@ -43,11 +45,26 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password) async {
+    if (loginEmailShouldFail) {
+      throw const ApiValidationException(message: 'Invalid email or password.');
+    }
+    return AuthResponseModel(
+      accessToken: 'admin_access_jwt_123',
+      accessTokenExpiresAt: '2026-08-26T22:00:00Z',
+      refreshToken: 'admin_refresh_raw_456',
+      refreshTokenExpiresAt: '2026-09-26T22:00:00Z',
+      isNewUser: false,
+      user: UserModel(userId: 'adm_1', role: userRole, email: email),
+    );
+  }
+
+  @override
   Future<UserModel> getCurrentUser() async {
     if (getMeShouldFail) {
       throw const ApiUnauthorizedException(message: 'Token expired.');
     }
-    return const UserModel(userId: 'usr_1', role: 'Customer', displayName: 'John Customer');
+    return UserModel(userId: 'usr_1', role: userRole, displayName: 'John Customer');
   }
 
   @override
@@ -162,6 +179,35 @@ void main() {
       expect(await storage.getRefreshToken(), 'refresh_raw_456');
       expect(states.last.status, AuthStatus.authenticated);
       expect(states.last.user?.userId, 'usr_1');
+    });
+
+    test('loginWithEmailPassword persists tokens and emits authenticated state for Admin', () async {
+      repository.userRole = 'Admin';
+      final states = <AuthState>[];
+      cubit.stream.listen(states.add);
+
+      await cubit.loginWithEmailPassword('admin@wovzo.com', 'Admin123!');
+      await Future.delayed(Duration.zero);
+
+      expect(await storage.getAccessToken(), 'admin_access_jwt_123');
+      expect(await storage.getRefreshToken(), 'admin_refresh_raw_456');
+      expect(states.first.status, AuthStatus.loading);
+      expect(states.last.status, AuthStatus.authenticated);
+      expect(states.last.user?.role, 'Admin');
+    });
+
+    test('loginWithEmailPassword invalid credentials emits error state and leaves storage empty', () async {
+      repository.loginEmailShouldFail = true;
+      final states = <AuthState>[];
+      cubit.stream.listen(states.add);
+
+      await cubit.loginWithEmailPassword('admin@wovzo.com', 'WrongPass');
+      await Future.delayed(Duration.zero);
+
+      expect(await storage.getAccessToken(), null);
+      expect(await storage.getRefreshToken(), null);
+      expect(states.last.status, AuthStatus.error);
+      expect(states.last.errorMessage, 'Invalid email or password.');
     });
 
     test('logout deletes local tokens even if backend logout fails', () async {

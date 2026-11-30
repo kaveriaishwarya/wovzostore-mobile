@@ -25,5 +25,10 @@ void main() {
       const config = ApiConfig(environment: Environment.production);
       expect(config.baseUrl, 'https://api.wovzostore.com');
     });
+
+    test('developmentBaseUrl returns 10.0.2.2 for Android and localhost otherwise', () {
+      expect(ApiConfig.developmentBaseUrl(isAndroid: true), 'http://10.0.2.2:5162');
+      expect(ApiConfig.developmentBaseUrl(isAndroid: false), 'http://localhost:5162');
+    });
   });
 }

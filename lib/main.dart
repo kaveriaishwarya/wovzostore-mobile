@@ -6,6 +6,7 @@ import 'package:wovzo_mobile/core/router/app_router.dart';
 import 'package:wovzo_mobile/features/auth/presentation/bloc/auth_cubit.dart';
 import 'package:wovzo_mobile/features/store_context/presentation/bloc/store_context_cubit.dart';
 import 'package:wovzo_mobile/features/customer_onboarding/presentation/bloc/customer_onboarding_cubit.dart';
+import 'package:wovzo_mobile/features/cart/presentation/bloc/cart_cubit.dart';
 import 'package:wovzo_mobile/core/theme/app_theme.dart';
 
 void main() async {
@@ -61,6 +62,8 @@ class _MyAppState extends State<MyApp> {
           BlocProvider<StoreContextCubit>.value(value: _storeContextCubit!),
         if (sl.isRegistered<CustomerOnboardingCubit>())
           BlocProvider<CustomerOnboardingCubit>(create: (_) => sl<CustomerOnboardingCubit>()),
+        if (sl.isRegistered<CartCubit>())
+          BlocProvider<CartCubit>(create: (_) => sl<CartCubit>()),
       ],
       child: MaterialApp.router(
         title: 'Wovzo Store',

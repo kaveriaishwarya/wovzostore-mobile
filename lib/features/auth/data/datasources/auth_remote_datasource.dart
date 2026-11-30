@@ -7,6 +7,7 @@ import '../models/user_model.dart';
 abstract class AuthRemoteDataSource {
   Future<OtpSentResponseModel> requestOtp(String phone);
   Future<AuthResponseModel> verifyOtp(String phone, String otp);
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password);
   Future<UserModel> getMe();
   Future<void> updateProfile(String fullName);
   Future<void> logout(String refreshToken);
@@ -36,6 +37,21 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       data: {
         'phone': phone,
         'otp': otp,
+      },
+    );
+
+    return AuthResponseModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
+  }
+
+  @override
+  Future<AuthResponseModel> loginWithEmailPassword(String email, String password) async {
+    final response = await _dio.post(
+      '/api/v1/auth/admin/login',
+      data: {
+        'email': email.trim(),
+        'password': password,
       },
     );
 
