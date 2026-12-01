@@ -50,6 +50,18 @@ import '../../features/wishlist/data/datasources/wishlist_remote_datasource.dart
 import '../../features/wishlist/data/repositories/wishlist_repository_impl.dart';
 import '../../features/wishlist/domain/repositories/wishlist_repository.dart';
 import '../../features/wishlist/presentation/bloc/wishlist_cubit.dart';
+import '../../features/customer_addresses/data/datasources/customer_address_remote_datasource.dart';
+import '../../features/customer_addresses/data/repositories/customer_address_repository_impl.dart';
+import '../../features/customer_addresses/domain/repositories/customer_address_repository.dart';
+import '../../features/customer_addresses/presentation/bloc/customer_address_cubit.dart';
+import '../../features/customer_orders/data/datasources/customer_order_remote_datasource.dart';
+import '../../features/customer_orders/data/repositories/customer_order_repository_impl.dart';
+import '../../features/customer_orders/domain/repositories/customer_order_repository.dart';
+import '../../features/customer_orders/presentation/bloc/customer_order_detail_cubit.dart';
+import '../../features/customer_support/data/datasources/customer_support_remote_datasource.dart';
+import '../../features/customer_support/data/repositories/customer_support_repository_impl.dart';
+import '../../features/customer_support/domain/repositories/customer_support_repository.dart';
+import '../../features/customer_support/presentation/bloc/customer_support_cubit.dart';
 
 import '../../features/merchant_products/data/datasources/merchant_product_remote_datasource.dart';
 import '../../features/merchant_products/data/repositories/merchant_product_repository_impl.dart';
@@ -656,6 +668,63 @@ void setupInjection({
   setupMerchantPromotionsInjection(dioInstance: dioInstance);
   setupMerchantReviewsInjection(dioInstance: dioInstance);
   setupMerchantBannersInjection(dioInstance: dioInstance);
+  setupCustomerAddressInjection(dioInstance: dioInstance);
+  setupCustomerOrderDetailInjection(dioInstance: dioInstance);
+  setupCustomerSupportInjection(dioInstance: dioInstance);
+}
+
+void setupCustomerAddressInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<CustomerAddressRemoteDataSource>()) {
+    sl.registerLazySingleton<CustomerAddressRemoteDataSource>(
+      () => CustomerAddressRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+  if (!sl.isRegistered<CustomerAddressRepository>()) {
+    sl.registerLazySingleton<CustomerAddressRepository>(
+      () => CustomerAddressRepositoryImpl(remoteDataSource: sl<CustomerAddressRemoteDataSource>()),
+    );
+  }
+  if (!sl.isRegistered<CustomerAddressCubit>()) {
+    sl.registerFactory<CustomerAddressCubit>(
+      () => CustomerAddressCubit(repository: sl<CustomerAddressRepository>()),
+    );
+  }
+}
+
+void setupCustomerOrderDetailInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<CustomerOrderRemoteDataSource>()) {
+    sl.registerLazySingleton<CustomerOrderRemoteDataSource>(
+      () => CustomerOrderRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+  if (!sl.isRegistered<CustomerOrderRepository>()) {
+    sl.registerLazySingleton<CustomerOrderRepository>(
+      () => CustomerOrderRepositoryImpl(remoteDataSource: sl<CustomerOrderRemoteDataSource>()),
+    );
+  }
+  if (!sl.isRegistered<CustomerOrderDetailCubit>()) {
+    sl.registerFactory<CustomerOrderDetailCubit>(
+      () => CustomerOrderDetailCubit(repository: sl<CustomerOrderRepository>()),
+    );
+  }
+}
+
+void setupCustomerSupportInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<CustomerSupportRemoteDataSource>()) {
+    sl.registerLazySingleton<CustomerSupportRemoteDataSource>(
+      () => CustomerSupportRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+  if (!sl.isRegistered<CustomerSupportRepository>()) {
+    sl.registerLazySingleton<CustomerSupportRepository>(
+      () => CustomerSupportRepositoryImpl(remoteDataSource: sl<CustomerSupportRemoteDataSource>()),
+    );
+  }
+  if (!sl.isRegistered<CustomerSupportCubit>()) {
+    sl.registerFactory<CustomerSupportCubit>(
+      () => CustomerSupportCubit(repository: sl<CustomerSupportRepository>()),
+    );
+  }
 }
 
 void setupMerchantSupportInjection({Dio? dioInstance}) {

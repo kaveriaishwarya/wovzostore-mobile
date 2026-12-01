@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/di/injection.dart';
+import '../../../cart/data/models/add_cart_item_request_model.dart';
+import '../../../cart/presentation/bloc/cart_cubit.dart';
+import '../../../wishlist/data/models/add_wishlist_item_request_model.dart';
+import '../../../wishlist/presentation/bloc/wishlist_cubit.dart';
 import '../bloc/product_details_cubit.dart';
 import '../bloc/product_details_state.dart';
 import '../../data/models/product_variant_model.dart';
@@ -40,6 +46,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Details'),
+        actions: [
+          IconButton(
+            tooltip: 'My Wishlist',
+            icon: const Icon(Icons.favorite_border),
+            onPressed: () => context.push('/wishlist'),
+          ),
+        ],
       ),
       body: BlocConsumer<ProductDetailsCubit, ProductDetailsState>(
         listener: (context, state) {
@@ -181,30 +194,101 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   const SizedBox(height: 24),
                 ],
 
-                // Add to Cart (Placeholder button for Phase 7.0.10.5)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Cart functionality will be enabled in Phase 7.0.10.5'),
-                          duration: Duration(seconds: 2),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          final variant = _selectedVariant ??
+                              (product.variants.isNotEmpty ? product.variants.first : null);
+                          if (variant == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('No variant available for this product.')),
+                            );
+                            return;
+                          }
+                          CartCubit? cartCubit;
+                          try {
+                            cartCubit = context.read<CartCubit?>();
+                          } catch (_) {}
+                          cartCubit ??= sl.isRegistered<CartCubit>() ? sl<CartCubit>() : null;
+                          if (cartCubit == null) return;
+
+                          await cartCubit.addItem(
+                            AddCartItemRequestModel(
+                              productId: product.id,
+                              productVariantId: variant.id,
+                              skuSnapshot: variant.sku,
+                              productNameSnapshot: product.name,
+                              variantNameSnapshot: variant.name,
+                              unitPriceSnapshot: variant.price,
+                              comparePriceSnapshot: variant.compareAtPrice,
+                              quantity: 1,
+                            ),
+                          );
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('${product.name} added to cart'),
+                              action: SnackBarAction(
+                                label: 'View Cart',
+                                onPressed: () => context.go('/cart'),
+                              ),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        icon: const Icon(Icons.shopping_cart_outlined),
+                        label: const Text(
+                          'Add to Cart',
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
-                    icon: const Icon(Icons.shopping_cart_outlined),
-                    label: const Text(
-                      'Add to Cart',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    const SizedBox(width: 12),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final variant = _selectedVariant ??
+                            (product.variants.isNotEmpty ? product.variants.first : null);
+                        if (variant == null) return;
+                        WishlistCubit? wishlistCubit;
+                        try {
+                          wishlistCubit = context.read<WishlistCubit?>();
+                        } catch (_) {}
+                        wishlistCubit ??= sl.isRegistered<WishlistCubit>() ? sl<WishlistCubit>() : null;
+                        if (wishlistCubit == null) return;
+
+                        await wishlistCubit.addItem(
+                          AddWishlistItemRequestModel(
+                            productId: product.id,
+                            variantId: variant.id,
+                          ),
+                        );
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('${product.name} saved to wishlist'),
+                            action: SnackBarAction(
+                              label: 'View Wishlist',
+                              onPressed: () => context.push('/wishlist'),
+                            ),
+                          ),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Icon(Icons.favorite_border, color: Colors.red),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),

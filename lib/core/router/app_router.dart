@@ -28,6 +28,17 @@ import '../../features/catalog/presentation/screens/categories_screen.dart';
 import '../../features/catalog/presentation/screens/home_screen.dart';
 import '../../features/catalog/presentation/screens/product_details_screen.dart';
 import '../../features/catalog/presentation/screens/product_list_screen.dart';
+import '../../features/wishlist/presentation/bloc/wishlist_cubit.dart';
+import '../../features/wishlist/presentation/screens/wishlist_screen.dart';
+import '../../features/customer_addresses/presentation/bloc/customer_address_cubit.dart';
+import '../../features/customer_addresses/presentation/screens/address_book_screen.dart';
+import '../../features/customer_orders/presentation/bloc/customer_order_detail_cubit.dart';
+import '../../features/customer_orders/presentation/screens/customer_order_detail_screen.dart';
+import '../../features/customer_notifications/presentation/screens/customer_notifications_screen.dart';
+import '../../features/merchant_notifications/presentation/bloc/merchant_notifications_cubit.dart';
+import '../../features/customer_support/presentation/bloc/customer_support_cubit.dart';
+import '../../features/customer_support/presentation/screens/customer_support_list_screen.dart';
+import '../../features/customer_support/presentation/screens/customer_support_detail_screen.dart';
 
 import '../../features/business_dashboard/presentation/screens/merchant_dashboard_screen.dart';
 import '../../features/merchant_notifications/presentation/screens/merchant_notifications_screen.dart';
@@ -447,10 +458,74 @@ class AppRouter {
               builder: (context, state) => const CustomerOnboardingGate(
                 child: CustomerOrdersScreen(),
               ),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (context, state) {
+                    final id = state.pathParameters['id'] ?? '';
+                    return CustomerOnboardingGate(
+                      child: BlocProvider(
+                        create: (_) => sl<CustomerOrderDetailCubit>(),
+                        child: CustomerOrderDetailScreen(orderId: id),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
             GoRoute(
               path: '/profile',
               builder: (context, state) => const CustomerProfileScreen(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/wishlist',
+          builder: (context, state) => CustomerOnboardingGate(
+            child: BlocProvider(
+              create: (_) => sl<WishlistCubit>(),
+              child: const WishlistScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/addresses',
+          builder: (context, state) => CustomerOnboardingGate(
+            child: BlocProvider(
+              create: (_) => sl<CustomerAddressCubit>(),
+              child: const AddressBookScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/notifications',
+          builder: (context, state) => CustomerOnboardingGate(
+            child: BlocProvider.value(
+              value: sl<MerchantNotificationsCubit>(),
+              child: const CustomerNotificationsScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/support',
+          builder: (context, state) => CustomerOnboardingGate(
+            child: BlocProvider(
+              create: (_) => sl<CustomerSupportCubit>(),
+              child: const CustomerSupportListScreen(),
+            ),
+          ),
+          routes: [
+            GoRoute(
+              path: ':id',
+              builder: (context, state) {
+                final id = state.pathParameters['id'] ?? '';
+                return CustomerOnboardingGate(
+                  child: BlocProvider(
+                    create: (_) => sl<CustomerSupportCubit>(),
+                    child: CustomerSupportDetailScreen(ticketId: id),
+                  ),
+                );
+              },
             ),
           ],
         ),

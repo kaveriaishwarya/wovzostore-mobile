@@ -120,8 +120,17 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                           return Card(
                             elevation: 1,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () async {
+                                final orderId = order['id']?.toString();
+                                if (orderId != null && orderId.isNotEmpty) {
+                                  await context.push('/orders/$orderId');
+                                  if (mounted) _fetchOrders();
+                                }
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -169,7 +178,8 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                                       ),
                                     ],
                                   ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           );

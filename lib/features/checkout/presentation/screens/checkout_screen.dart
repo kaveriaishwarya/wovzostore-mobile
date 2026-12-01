@@ -163,6 +163,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           'city': cityCtrl.text.trim(),
                           'state': stateCtrl.text.trim(),
                           'pinCode': pinCodeCtrl.text.trim(),
+                          'country': 'India',
                           'isDefault': true,
                         });
                         if (ctx.mounted) {
@@ -330,10 +331,22 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             Text('Delivery Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                           ],
                         ),
-                        TextButton.icon(
-                          onPressed: _addNewAddressDialog,
-                          icon: const Icon(Icons.add, size: 16),
-                          label: const Text('Add New'),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextButton(
+                              onPressed: () async {
+                                await context.push('/addresses');
+                                if (mounted) _loadData();
+                              },
+                              child: const Text('Manage'),
+                            ),
+                            TextButton.icon(
+                              onPressed: _addNewAddressDialog,
+                              icon: const Icon(Icons.add, size: 16),
+                              label: const Text('Add New'),
+                            ),
+                          ],
                         ),
                       ],
                     ),
