@@ -22,6 +22,9 @@ abstract class CheckoutRemoteDataSource {
     required String gatewayPaymentId,
     required String gatewaySignature,
   });
+  Future<void> failPayment(String paymentId, {String? errorMessage});
+  Future<void> cancelPayment(String paymentId);
+  Future<void> expirePayment(String paymentId);
 }
 
 class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
@@ -100,7 +103,7 @@ class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
     required int provider,
   }) async {
     final response = await _dio.post(
-      '/api/v1/payments/initiate',
+      '/api/v1/payments',
       data: {
         'orderId': orderId,
         'method': method,
@@ -126,5 +129,26 @@ class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
       },
     );
     return response.data as Map<String, dynamic>;
+  }
+
+  @override
+  Future<void> failPayment(String paymentId, {String? errorMessage}) async {
+    await _dio.post(
+      '/api/v1/payments/$paymentId/fail',
+      data: {
+        'reason': 3,
+        'errorMessage': errorMessage ?? 'Simulated payment failure.',
+      },
+    );
+  }
+
+  @override
+  Future<void> cancelPayment(String paymentId) async {
+    await _dio.post('/api/v1/payments/$paymentId/cancel', data: {});
+  }
+
+  @override
+  Future<void> expirePayment(String paymentId) async {
+    await _dio.post('/api/v1/payments/$paymentId/expire');
   }
 }

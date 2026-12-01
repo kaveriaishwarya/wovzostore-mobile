@@ -239,8 +239,112 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         final latestAttempt = attempts != null && attempts.isNotEmpty ? attempts.last as Map<String, dynamic> : null;
         final gatewayOrderId = latestAttempt?['gatewayOrderId'] as String?;
 
-        if (gatewayOrderId != null) {
-          // Verify payment directly for test flow or mock payment id
+        if (gatewayOrderId != null && mounted) {
+          final paymentId = paymentDto['id'] as String;
+          final outcome = await showDialog<String>(
+            context: context,
+            barrierDismissible: false,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Development Payment Simulator'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Order: $orderNumber\nPayable: ₹${grandTotal.toStringAsFixed(2)}'),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(ctx).pop('success'),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+                    child: const Text('Simulate Success'),
+                  ),
+                  const SizedBox(height: 6),
+                  ElevatedButton(
+                    onPressed: () => Navigator.of(ctx).pop('fail'),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+                    child: const Text('Simulate Failure'),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop('cancel'),
+                    child: const Text('Simulate Cancel'),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop('pending'),
+                    child: const Text('Simulate Pending'),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop('invalid'),
+                    child: const Text('Simulate Invalid Signature'),
+                  ),
+                  const SizedBox(height: 6),
+                  OutlinedButton(
+                    onPressed: () => Navigator.of(ctx).pop('expire'),
+                    child: const Text('Simulate Expired Attempt'),
+                  ),
+                ],
+              ),
+            ),
+          );
+
+          if (outcome == 'fail') {
+            try {
+              await _dataSource.verifyPayment(
+                paymentId: paymentId,
+                gatewayOrderId: gatewayOrderId,
+                gatewayPaymentId: 'pay_fail_${DateTime.now().millisecondsSinceEpoch}',
+                gatewaySignature: 'sig_fail_${DateTime.now().millisecondsSinceEpoch}',
+              );
+            } catch (_) {}
+            setState(() => _isSubmitting = false);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Simulated payment failed. Retry from Order Details.'), backgroundColor: Colors.red),
+              );
+              context.go('/orders/$orderId');
+            }
+            return;
+          } else if (outcome == 'cancel') {
+            await _dataSource.cancelPayment(paymentId);
+            setState(() => _isSubmitting = false);
+            if (mounted) context.go('/orders/$orderId');
+            return;
+          } else if (outcome == 'expire') {
+            await _dataSource.expirePayment(paymentId);
+            setState(() => _isSubmitting = false);
+            if (mounted) context.go('/orders/$orderId');
+            return;
+          } else if (outcome == 'pending') {
+            setState(() => _isSubmitting = false);
+            if (mounted) context.go('/orders/$orderId');
+            return;
+          } else if (outcome == 'invalid') {
+            try {
+              await _dataSource.verifyPayment(
+                paymentId: paymentId,
+                gatewayOrderId: gatewayOrderId,
+                gatewayPaymentId: 'pay_invalid_${DateTime.now().millisecondsSinceEpoch}',
+                gatewaySignature: 'invalid_sig',
+              );
+            } catch (_) {}
+            setState(() => _isSubmitting = false);
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Invalid payment signature rejected by backend.'), backgroundColor: Colors.red),
+              );
+              context.go('/orders/$orderId');
+            }
+            return;
+          }
+
+          await _dataSource.verifyPayment(
+            paymentId: paymentId,
+            gatewayOrderId: gatewayOrderId,
+            gatewayPaymentId: 'pay_mock_${DateTime.now().millisecondsSinceEpoch}',
+            gatewaySignature: 'sig_mock_${DateTime.now().millisecondsSinceEpoch}',
+          );
+        } else if (gatewayOrderId != null) {
           await _dataSource.verifyPayment(
             paymentId: paymentDto['id'] as String,
             gatewayOrderId: gatewayOrderId,
