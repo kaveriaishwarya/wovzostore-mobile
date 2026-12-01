@@ -478,7 +478,7 @@ class MerchantOrderDetailScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('Shipping Fee'), Text('₹${order.summary.shippingFee.toStringAsFixed(2)}')]),
                           const SizedBox(height: 4),
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('Discount'), Text('-₹${order.summary.discountTotal.toStringAsFixed(2)}')]),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('Product Savings (Included)'), Text('₹${order.summary.discountTotal.toStringAsFixed(2)}')]),
                           const SizedBox(height: 4),
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [const Text('Tax'), Text('₹${order.summary.taxAmount.toStringAsFixed(2)}')]),
                           const Divider(),

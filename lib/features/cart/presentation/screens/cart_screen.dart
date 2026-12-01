@@ -299,8 +299,8 @@ class _CartScreenState extends State<CartScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Discount', style: TextStyle(color: Colors.green)),
-                        Text('-₹${cart.discountTotal.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w500)),
+                        const Text('Product Savings (Included)', style: TextStyle(color: Colors.green)),
+                        Text('₹${cart.discountTotal.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ],
