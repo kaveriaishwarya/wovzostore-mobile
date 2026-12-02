@@ -54,6 +54,7 @@ import '../../features/pos/presentation/screens/pos_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_detail_screen.dart';
 import '../../features/merchant_customers/presentation/screens/merchant_customer_list_screen.dart';
 import '../../features/merchant_settings/presentation/screens/merchant_settings_screen.dart';
+import '../../features/merchant_theme/presentation/screens/merchant_theme_screen.dart';
 import '../../features/business_dashboard/presentation/screens/merchant_shell.dart';
 
 import '../../features/merchant_staff/presentation/screens/merchant_staff_detail_screen.dart';
@@ -659,6 +660,7 @@ class AppRouter {
                 onCouponsTap: () => context.push('/business/coupons'),
                 onReviewsTap: () => context.push('/business/reviews'),
                 onBannersTap: () => context.push('/business/banners'),
+                onAppearanceTap: () => context.push('/business/appearance'),
               ),
             ),
             GoRoute(
@@ -759,6 +761,10 @@ class AppRouter {
             GoRoute(
               path: 'settings',
               builder: (context, state) => const MerchantSettingsScreen(),
+            ),
+            GoRoute(
+              path: 'appearance',
+              builder: (context, state) => const MerchantThemeScreen(),
             ),
             GoRoute(
               path: 'staff',
