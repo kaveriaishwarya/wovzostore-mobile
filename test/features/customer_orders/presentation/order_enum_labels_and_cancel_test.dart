@@ -139,6 +139,38 @@ void main() {
       expect(CustomerOrderDetailCubit.canCancelOrder(6), isFalse);
       expect(CustomerOrderDetailCubit.canCancelOrder(10), isFalse);
     });
+
+    test('maps all ShipmentStatus, ReturnStatus, and RefundStatus codes and names', () {
+      expect(OrderEnumLabels.shipmentStatus(0), 'Pending');
+      expect(OrderEnumLabels.shipmentStatus(1), 'Packed');
+      expect(OrderEnumLabels.shipmentStatus(2), 'Ready for Dispatch');
+      expect(OrderEnumLabels.shipmentStatus(3), 'Shipped');
+      expect(OrderEnumLabels.shipmentStatus(4), 'In Transit');
+      expect(OrderEnumLabels.shipmentStatus(5), 'Out for Delivery');
+      expect(OrderEnumLabels.shipmentStatus(6), 'Delivered');
+      expect(OrderEnumLabels.shipmentStatus(7), 'Failed Delivery');
+      expect(OrderEnumLabels.shipmentStatus(8), 'Returned');
+      expect(OrderEnumLabels.shipmentStatus(9), 'Cancelled');
+      expect(OrderEnumLabels.shipmentStatus('OutForDelivery'), 'Out for Delivery');
+
+      expect(OrderEnumLabels.returnStatus(1), 'Requested');
+      expect(OrderEnumLabels.returnStatus(2), 'Approved');
+      expect(OrderEnumLabels.returnStatus(3), 'Rejected');
+      expect(OrderEnumLabels.returnStatus(4), 'Received');
+      expect(OrderEnumLabels.returnStatus(5), 'Refund Pending');
+      expect(OrderEnumLabels.returnStatus(6), 'Refunded');
+      expect(OrderEnumLabels.returnStatus(7), 'Cancelled');
+
+      expect(OrderEnumLabels.refundStatus(0), 'None');
+      expect(OrderEnumLabels.refundStatus(1), 'Pending');
+      expect(OrderEnumLabels.refundStatus(2), 'Completed');
+      expect(OrderEnumLabels.refundStatus(3), 'Failed');
+
+      expect(CustomerOrderDetailCubit.canCancelReturn(1), isTrue);
+      expect(CustomerOrderDetailCubit.canCancelReturn('Requested'), isTrue);
+      expect(CustomerOrderDetailCubit.canCancelReturn(2), isFalse);
+      expect(CustomerOrderDetailCubit.canCancelReturn(7), isFalse);
+    });
   });
 
   group('CustomerOrderDetailScreen labels and cancellation', () {

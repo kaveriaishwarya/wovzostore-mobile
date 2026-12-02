@@ -120,8 +120,7 @@ class CustomerOrderDetailCubit extends Cubit<CustomerOrderDetailState> {
     return OrderEnumLabels.orderStatus(status).toLowerCase() == 'delivered';
   }
 
-  static bool canCancelReturn(String? returnStatus) {
-    final normalized = (returnStatus ?? '').toLowerCase();
-    return normalized == 'requested' || normalized == 'pending' || normalized == 'returnrequested';
+  static bool canCancelReturn(dynamic returnStatus) {
+    return OrderEnumLabels.returnStatus(returnStatus).toLowerCase() == 'requested';
   }
 }

@@ -434,7 +434,8 @@ class _CustomerOrderDetailScreenState extends State<CustomerOrderDetailScreen> {
                                 contentPadding: EdgeInsets.zero,
                                 leading: const Icon(Icons.local_shipping_outlined),
                                 title: Text('Tracking: ${s['trackingNumber'] ?? 'Pending'}'),
-                                subtitle: Text('${s['carrier'] ?? 'Courier'} • ${s['status'] ?? ''}'),
+                                subtitle: Text(
+                                    '${s['carrier'] ?? 'Courier'} • ${OrderEnumLabels.shipmentStatus(s['status'])}'),
                               )),
                         ],
                       ),
@@ -455,13 +456,14 @@ class _CustomerOrderDetailScreenState extends State<CustomerOrderDetailScreen> {
                           const Divider(),
                           ...state.returns.map((r) {
                             final rId = r['id']?.toString() ?? '';
-                            final rStatus = r['status']?.toString() ?? 'Requested';
-                            final refundStatus = r['refundStatus']?.toString() ?? 'Pending';
+                            final rawReturnStatus = r['status'];
+                            final rStatus = OrderEnumLabels.returnStatus(rawReturnStatus);
+                            final refundStatus = OrderEnumLabels.refundStatus(r['refundStatus']);
                             return ListTile(
                               contentPadding: EdgeInsets.zero,
                               title: Text(r['returnNumber']?.toString() ?? 'Return Request'),
                               subtitle: Text('Status: $rStatus • Refund: $refundStatus'),
-                              trailing: CustomerOrderDetailCubit.canCancelReturn(rStatus)
+                              trailing: CustomerOrderDetailCubit.canCancelReturn(rawReturnStatus)
                                   ? TextButton(
                                       onPressed: () =>
                                           context.read<CustomerOrderDetailCubit>().cancelReturn(widget.orderId, rId),
