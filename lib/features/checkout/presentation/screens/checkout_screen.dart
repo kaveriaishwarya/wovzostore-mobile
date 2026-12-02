@@ -6,7 +6,9 @@ import '../../data/datasources/checkout_remote_datasource.dart';
 import '../../data/models/customer_address_model.dart';
 
 class CheckoutScreen extends StatefulWidget {
-  const CheckoutScreen({super.key});
+  const CheckoutScreen({super.key, this.dataSource});
+
+  final CheckoutRemoteDataSource? dataSource;
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -14,10 +16,13 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   late final CheckoutRemoteDataSource _dataSource;
+  final TextEditingController _couponController = TextEditingController();
 
   bool _isLoading = true;
   bool _isSubmitting = false;
+  bool _isCouponLoading = false;
   String? _errorMessage;
+  String? _couponError;
 
   List<CustomerAddressModel> _addresses = [];
   CustomerAddressModel? _selectedAddress;
@@ -28,8 +33,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void initState() {
     super.initState();
-    _dataSource = CheckoutRemoteDataSourceImpl(dio: sl<Dio>());
+    _dataSource = widget.dataSource ?? CheckoutRemoteDataSourceImpl(dio: sl<Dio>());
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _couponController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -74,17 +85,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 16,
-          bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
-        ),
-        child: Form(
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+          ),
+          child: Form(
           key: formKey,
           child: SingleChildScrollView(
             child: Column(
@@ -192,7 +205,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   Future<void> _handlePlaceOrder() async {
@@ -377,6 +391,105 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
+  String _extractCouponError(Object error) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map<String, dynamic>) {
+        final detail = data['detail'] as String?;
+        if (detail != null && detail.trim().isNotEmpty) {
+          return detail.trim();
+        }
+        final errors = data['errors'];
+        if (errors is Map<String, dynamic>) {
+          for (final entry in errors.values) {
+            if (entry is List && entry.isNotEmpty) {
+              return entry.first.toString();
+            }
+          }
+        }
+        final title = data['title'] as String?;
+        if (title != null && title.trim().isNotEmpty) {
+          return title.trim();
+        }
+      }
+      return 'Unable to apply coupon. Please try again.';
+    }
+    return error.toString().replaceFirst('Exception: ', '');
+  }
+
+  Future<void> _handleApplyCoupon() async {
+    final code = _couponController.text.trim();
+    if (code.isEmpty) {
+      setState(() => _couponError = 'Please enter a coupon code.');
+      return;
+    }
+    if (code.length > 50) {
+      setState(() => _couponError = 'Coupon code must not exceed 50 characters.');
+      return;
+    }
+    final checkoutId = _checkoutSession?['id'] as String?;
+    if (checkoutId == null || checkoutId.isEmpty) return;
+
+    setState(() {
+      _isCouponLoading = true;
+      _couponError = null;
+    });
+
+    try {
+      final updated = await _dataSource.applyCoupon(
+        checkoutId: checkoutId,
+        couponCode: code,
+      );
+      if (!mounted) return;
+      setState(() {
+        _checkoutSession = updated;
+        _couponController.clear();
+        _isCouponLoading = false;
+      });
+      final applied = updated['appliedCouponCode'] as String? ?? code.toUpperCase();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Coupon "$applied" applied!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _couponError = _extractCouponError(e);
+        _isCouponLoading = false;
+      });
+    }
+  }
+
+  Future<void> _handleRemoveCoupon() async {
+    final checkoutId = _checkoutSession?['id'] as String?;
+    if (checkoutId == null || checkoutId.isEmpty) return;
+
+    setState(() {
+      _isCouponLoading = true;
+      _couponError = null;
+    });
+
+    try {
+      final updated = await _dataSource.removeCoupon(checkoutId);
+      if (!mounted) return;
+      setState(() {
+        _checkoutSession = updated;
+        _isCouponLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Coupon removed')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _couponError = _extractCouponError(e);
+        _isCouponLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -405,9 +518,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
 
     final items = (_checkoutSession?['items'] as List<dynamic>?) ?? [];
-    final subtotal = (_checkoutSession?['subtotal'] as num?)?.toDouble() ?? 0.0;
-    final discount = (_checkoutSession?['discountTotal'] as num?)?.toDouble() ?? 0.0;
-    final total = (_checkoutSession?['grandTotal'] as num?)?.toDouble() ?? 0.0;
+    final summary = (_checkoutSession?['summary'] as Map<String, dynamic>?) ?? _checkoutSession;
+    final appliedCouponCode = _checkoutSession?['appliedCouponCode'] as String?;
+    final subtotal = (summary?['subtotal'] as num?)?.toDouble() ?? 0.0;
+    final productSavings = (summary?['discountTotal'] as num?)?.toDouble() ?? 0.0;
+    final couponDiscount = (summary?['couponDiscount'] as num?)?.toDouble() ?? 0.0;
+    final shippingFee = (summary?['shippingFee'] as num?)?.toDouble() ?? 0.0;
+    final taxAmount = (summary?['taxAmount'] as num?)?.toDouble() ?? 0.0;
+    final total = (summary?['grandTotal'] as num?)?.toDouble() ?? 0.0;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout')),
@@ -428,17 +546,30 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.location_on, color: Color(0xFF2563EB)),
-                            SizedBox(width: 8),
-                            Text('Delivery Address', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                          ],
+                        const Expanded(
+                          child: Row(
+                            children: [
+                              Icon(Icons.location_on, color: Color(0xFF2563EB)),
+                              SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  'Delivery Address',
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             TextButton(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
                               onPressed: () async {
                                 await context.push('/addresses');
                                 if (mounted) _loadData();
@@ -446,6 +577,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               child: const Text('Manage'),
                             ),
                             TextButton.icon(
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
                               onPressed: _addNewAddressDialog,
                               icon: const Icon(Icons.add, size: 16),
                               label: const Text('Add New'),
@@ -570,6 +706,90 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       },
                     ),
                     const Divider(height: 24),
+                    const Text(
+                      'Promo / Coupon Code',
+                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                    ),
+                    const SizedBox(height: 8),
+                    if (appliedCouponCode != null && appliedCouponCode.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.green.shade50,
+                          border: Border.all(color: Colors.green.shade200),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.local_offer_outlined, size: 18, color: Colors.green),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Applied: $appliedCouponCode',
+                                style: TextStyle(
+                                  color: Colors.green.shade800,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: (_isCouponLoading || _isSubmitting) ? null : _handleRemoveCoupon,
+                              style: TextButton.styleFrom(
+                                foregroundColor: Colors.red.shade700,
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(_isCouponLoading ? 'Removing...' : 'Remove'),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _couponController,
+                              enabled: !_isCouponLoading && !_isSubmitting,
+                              textCapitalization: TextCapitalization.characters,
+                              decoration: const InputDecoration(
+                                hintText: 'Enter coupon code',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              ),
+                              onSubmitted: (_) => _handleApplyCoupon(),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            height: 40,
+                            child: ElevatedButton(
+                              onPressed: (_isCouponLoading || _isSubmitting) ? null : _handleApplyCoupon,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF111827),
+                                foregroundColor: Colors.white,
+                              ),
+                              child: _isCouponLoading
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                    )
+                                  : const Text('Apply'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    if (_couponError != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        _couponError!,
+                        style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+                      ),
+                    ],
+                    const Divider(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -577,16 +797,47 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Text('₹${subtotal.toStringAsFixed(2)}'),
                       ],
                     ),
-                    if (discount > 0) ...[
+                    if (productSavings > 0) ...[
                       const SizedBox(height: 6),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Discount', style: TextStyle(color: Colors.green)),
-                          Text('-₹${discount.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green)),
+                          const Text('Product Savings (Included)', style: TextStyle(color: Colors.green)),
+                          Text('₹${productSavings.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green)),
                         ],
                       ),
                     ],
+                    if (couponDiscount > 0) ...[
+                      const SizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            appliedCouponCode != null && appliedCouponCode.isNotEmpty
+                                ? 'Coupon Discount ($appliedCouponCode)'
+                                : 'Coupon Discount',
+                            style: const TextStyle(color: Colors.green),
+                          ),
+                          Text('-₹${couponDiscount.toStringAsFixed(2)}', style: const TextStyle(color: Colors.green)),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Shipping Fee', style: TextStyle(color: Colors.grey.shade700)),
+                        Text(shippingFee == 0 ? 'Free' : '₹${shippingFee.toStringAsFixed(2)}'),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Tax', style: TextStyle(color: Colors.grey.shade700)),
+                        Text('₹${taxAmount.toStringAsFixed(2)}'),
+                      ],
+                    ),
                     const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

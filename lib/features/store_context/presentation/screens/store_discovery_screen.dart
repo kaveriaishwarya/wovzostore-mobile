@@ -43,9 +43,11 @@ class _StoreDiscoveryScreenState extends State<StoreDiscoveryScreen> {
       
       if (mounted) {
         // Set active store
-        context.read<StoreContextCubit>().setActiveStore(store.id);
-        // Route to home
-        context.go('/home');
+        await context.read<StoreContextCubit>().setActiveStore(store.id);
+        if (mounted) {
+          // Route to home
+          context.go('/home');
+        }
       }
     } catch (e) {
       if (mounted) {

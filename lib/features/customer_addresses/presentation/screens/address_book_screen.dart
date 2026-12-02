@@ -35,18 +35,20 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
     final saved = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 16,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
-          ),
-          child: Form(
+        builder: (ctx, setModalState) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 16,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+            ),
+            child: Form(
             key: formKey,
             child: SingleChildScrollView(
               child: Column(
@@ -185,7 +187,8 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
 
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

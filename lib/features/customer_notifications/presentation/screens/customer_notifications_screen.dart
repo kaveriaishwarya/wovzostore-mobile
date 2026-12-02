@@ -57,7 +57,7 @@ class _CustomerNotificationsScreenState extends State<CustomerNotificationsScree
     final refId = n.referenceId;
     if (refId != null && refId.isNotEmpty) {
       if (refType.contains('order') || refType.contains('shipment') || refType.contains('return')) {
-        context.push('/orders/$refId');
+        context.go('/orders/$refId');
         return;
       }
       if (refType.contains('ticket') || refType.contains('support')) {

@@ -72,6 +72,7 @@ import '../../features/merchant_banners/presentation/screens/merchant_banner_det
 import '../../features/merchant_banners/presentation/screens/merchant_banner_form_screen.dart';
 import '../../features/merchant_banners/presentation/screens/merchant_banners_list_screen.dart';
 
+import '../../features/store_context/domain/repositories/store_repository.dart';
 import '../../features/store_context/presentation/bloc/store_context_cubit.dart';
 import '../../features/store_context/presentation/bloc/store_context_state.dart';
 import '../../features/store_context/presentation/screens/store_selection_screen.dart';
@@ -263,8 +264,11 @@ class AppRouter {
         if (!isMocked) {
           // Has valid active store
           if (activeStoreId != null) {
-            if (isAuthRoute || location == '/store-selection' || location == '/business-onboarding' || location == '/home') {
+            if (isAuthRoute || location == '/store-selection' || location == '/business-onboarding' || location == '/store-discovery') {
               return availableStores.isEmpty ? '/home' : '/business/dashboard';
+            }
+            if (location == '/home' && availableStores.isNotEmpty) {
+              return '/business/dashboard';
             }
             // Ensure pure customers trying to access business dashboard get sent to onboarding
             if (location.startsWith('/business') && location != '/business-onboarding' && availableStores.isEmpty) {
@@ -274,8 +278,17 @@ class AppRouter {
           // Missing active store
           else {
             if (availableStores.isEmpty) {
-              if (isAuthRoute || location == '/store-selection') {
-                return userRole == AppRole.customer ? '/home' : '/business-onboarding';
+              if (userRole == AppRole.customer) {
+                if (!location.startsWith('/analytics') &&
+                    !location.startsWith('/business') &&
+                    location != '/store-discovery' &&
+                    location != '/unauthorized') {
+                  return '/store-discovery';
+                }
+              } else {
+                if (isAuthRoute || location == '/store-selection') {
+                  return '/business-onboarding';
+                }
               }
               if (location.startsWith('/business') && location != '/business-onboarding') {
                 return '/business-onboarding';
@@ -378,13 +391,29 @@ class AppRouter {
         ),
         GoRoute(
           path: '/store-discovery',
-          builder: (context, state) => const StoreDiscoveryScreen(),
+          builder: (context, state) {
+            const screen = StoreDiscoveryScreen();
+            return sl.isRegistered<StoreRepository>()
+                ? RepositoryProvider<StoreRepository>.value(
+                    value: sl<StoreRepository>(),
+                    child: screen,
+                  )
+                : screen;
+          },
         ),
         GoRoute(
           path: '/s/:slug',
-          builder: (context, state) => StoreDiscoveryScreen(
-            initialSlug: state.pathParameters['slug'],
-          ),
+          builder: (context, state) {
+            final screen = StoreDiscoveryScreen(
+              initialSlug: state.pathParameters['slug'],
+            );
+            return sl.isRegistered<StoreRepository>()
+                ? RepositoryProvider<StoreRepository>.value(
+                    value: sl<StoreRepository>(),
+                    child: screen,
+                  )
+                : screen;
+          },
         ),
         GoRoute(
           path: '/business-onboarding',

@@ -10,6 +10,11 @@ abstract class CheckoutRemoteDataSource {
     required CustomerAddressModel address,
   });
   Future<Map<String, dynamic>> completeCheckout(String checkoutId);
+  Future<Map<String, dynamic>> applyCoupon({
+    required String checkoutId,
+    required String couponCode,
+  });
+  Future<Map<String, dynamic>> removeCoupon(String checkoutId);
   Future<Map<String, dynamic>> placeOrder(String checkoutId);
   Future<Map<String, dynamic>> initiatePayment({
     required String orderId,
@@ -81,6 +86,24 @@ class CheckoutRemoteDataSourceImpl implements CheckoutRemoteDataSource {
       '/api/v1/checkout/$checkoutId/complete',
       data: {'customerId': '00000000-0000-0000-0000-000000000000'},
     );
+    return response.data as Map<String, dynamic>;
+  }
+
+  @override
+  Future<Map<String, dynamic>> applyCoupon({
+    required String checkoutId,
+    required String couponCode,
+  }) async {
+    final response = await _dio.post(
+      '/api/v1/checkout/$checkoutId/apply-coupon',
+      data: {'couponCode': couponCode.trim()},
+    );
+    return response.data as Map<String, dynamic>;
+  }
+
+  @override
+  Future<Map<String, dynamic>> removeCoupon(String checkoutId) async {
+    final response = await _dio.delete('/api/v1/checkout/$checkoutId/coupon');
     return response.data as Map<String, dynamic>;
   }
 

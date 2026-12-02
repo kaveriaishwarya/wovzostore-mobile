@@ -57,11 +57,29 @@ class StoreContextCubit extends Cubit<StoreContextState> {
   /// Sets the active store and persists the selection.
   Future<void> setActiveStore(String storeId) async {
     final currentState = state;
-    if (currentState is! StoreContextLoaded) return;
+    if (currentState is! StoreContextLoaded) {
+      await _secureStorage.saveActiveStoreId(storeId);
+      emit(StoreContextLoaded(
+        availableStores: const [],
+        activeStoreId: storeId,
+        activeStore: null,
+      ));
+      return;
+    }
 
     try {
-      final selectedStore = currentState.availableStores.firstWhere((s) => s.id == storeId);
-      
+      StoreDto? selectedStore;
+      try {
+        selectedStore = currentState.availableStores.firstWhere((s) => s.id == storeId);
+      } catch (_) {
+        if (currentState.availableStores.isNotEmpty) {
+          rethrow;
+        }
+        // Customer store discovery: user has no merchant store memberships,
+        // so activate the discovered store ID directly.
+        selectedStore = null;
+      }
+
       await _secureStorage.saveActiveStoreId(storeId);
 
       emit(currentState.copyWith(

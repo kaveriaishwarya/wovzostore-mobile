@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection.dart';
+import '../utils/order_enum_labels.dart';
 
 class CustomerOrdersScreen extends StatefulWidget {
   const CustomerOrdersScreen({super.key});
@@ -112,7 +113,7 @@ class _CustomerOrdersScreenState extends State<CustomerOrdersScreen> {
                         itemBuilder: (context, index) {
                           final order = _orders[index] as Map<String, dynamic>;
                           final orderNumber = order['orderNumber'] as String? ?? 'Order';
-                          final status = order['status']?.toString() ?? 'Pending';
+                          final status = OrderEnumLabels.orderStatus(order['status']);
                           final total = (order['summary']?['grandTotal'] as num?)?.toDouble() ?? 0.0;
                           final items = (order['items'] as List<dynamic>?) ?? [];
                           final createdAt = order['createdAt']?.toString().split('T').first ?? '';

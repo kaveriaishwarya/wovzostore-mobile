@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../domain/repositories/customer_order_repository.dart';
+import '../utils/order_enum_labels.dart';
 import 'customer_order_detail_state.dart';
 
 class CustomerOrderDetailCubit extends Cubit<CustomerOrderDetailState> {
@@ -110,13 +111,13 @@ class CustomerOrderDetailCubit extends Cubit<CustomerOrderDetailState> {
     }
   }
 
-  static bool canCancelOrder(String? status) {
-    final normalized = (status ?? '').toLowerCase();
-    return normalized == 'placed' || normalized == 'pending' || normalized == 'confirmed';
+  static bool canCancelOrder(dynamic status) {
+    final label = OrderEnumLabels.orderStatus(status).toLowerCase();
+    return label == 'placed' || label == 'pending' || label == 'confirmed';
   }
 
-  static bool canRequestReturn(String? status) {
-    return (status ?? '').toLowerCase() == 'delivered';
+  static bool canRequestReturn(dynamic status) {
+    return OrderEnumLabels.orderStatus(status).toLowerCase() == 'delivered';
   }
 
   static bool canCancelReturn(String? returnStatus) {

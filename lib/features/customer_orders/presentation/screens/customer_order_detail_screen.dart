@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/customer_order_detail_cubit.dart';
 import '../bloc/customer_order_detail_state.dart';
+import '../utils/order_enum_labels.dart';
 
 class CustomerOrderDetailScreen extends StatefulWidget {
   final String orderId;
@@ -269,7 +270,8 @@ class _CustomerOrderDetailScreenState extends State<CustomerOrderDetailScreen> {
 
           final order = state.order!;
           final orderNumber = order['orderNumber']?.toString() ?? 'Order';
-          final status = order['status']?.toString() ?? 'Pending';
+          final rawStatus = order['status'];
+          final status = OrderEnumLabels.orderStatus(rawStatus);
           final createdAt = order['createdAt']?.toString().split('T').first ?? '';
           final items = (order['items'] as List<dynamic>?) ?? const [];
           final summary = (order['summary'] as Map<String, dynamic>?) ?? const {};
@@ -281,12 +283,12 @@ class _CustomerOrderDetailScreenState extends State<CustomerOrderDetailScreen> {
           final taxAmount = (summary['taxAmount'] as num?)?.toDouble() ?? 0.0;
           final grandTotal = (summary['grandTotal'] as num?)?.toDouble() ?? 0.0;
           final shippingAddress = order['shippingAddress'] as Map<String, dynamic>?;
-          final paymentMethod = order['paymentMethod']?.toString() ?? 'N/A';
-          final paymentStatus = order['paymentStatus']?.toString() ?? 'Pending';
+          final paymentMethod = OrderEnumLabels.paymentMethod(order['paymentMethod']);
+          final paymentStatus = OrderEnumLabels.paymentStatus(order['paymentStatus']);
           final statusHistory = (order['statusHistory'] as List<dynamic>?) ?? const [];
 
-          final canCancel = CustomerOrderDetailCubit.canCancelOrder(status);
-          final canReturn = CustomerOrderDetailCubit.canRequestReturn(status);
+          final canCancel = CustomerOrderDetailCubit.canCancelOrder(rawStatus);
+          final canReturn = CustomerOrderDetailCubit.canRequestReturn(rawStatus);
 
           return RefreshIndicator(
             onRefresh: () => context.read<CustomerOrderDetailCubit>().loadOrder(widget.orderId),
@@ -492,7 +494,10 @@ class _CustomerOrderDetailScreenState extends State<CustomerOrderDetailScreen> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(entry['status']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w500)),
+                                  Text(
+                                    OrderEnumLabels.orderStatus(entry['status']),
+                                    style: const TextStyle(fontWeight: FontWeight.w500),
+                                  ),
                                   Text(
                                     (entry['changedAtUtc'] ?? entry['createdAt'] ?? '').toString().split('T').first,
                                     style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
