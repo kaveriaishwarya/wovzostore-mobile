@@ -102,6 +102,10 @@ import '../../features/merchant_theme/data/datasources/merchant_theme_remote_dat
 import '../../features/merchant_theme/data/repositories/merchant_theme_repository_impl.dart';
 import '../../features/merchant_theme/domain/repositories/merchant_theme_repository.dart';
 import '../../features/merchant_theme/presentation/cubit/merchant_theme_cubit.dart';
+import '../../features/merchant_onboarding/data/datasources/merchant_onboarding_remote_datasource.dart';
+import '../../features/merchant_onboarding/data/repositories/merchant_onboarding_repository_impl.dart';
+import '../../features/merchant_onboarding/domain/repositories/merchant_onboarding_repository.dart';
+import '../../features/merchant_onboarding/presentation/bloc/merchant_onboarding_cubit.dart';
 
 import '../../features/merchant_staff/data/datasources/merchant_staff_remote_datasource.dart';
 import '../../features/merchant_staff/data/repositories/merchant_staff_repository_impl.dart';
@@ -590,6 +594,31 @@ void setupMerchantThemeInjection({Dio? dioInstance}) {
   }
 }
 
+void setupMerchantOnboardingInjection({Dio? dioInstance}) {
+  if (!sl.isRegistered<MerchantOnboardingRemoteDataSource>()) {
+    sl.registerLazySingleton<MerchantOnboardingRemoteDataSource>(
+      () => MerchantOnboardingRemoteDataSourceImpl(dio: dioInstance ?? sl<Dio>()),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantOnboardingRepository>()) {
+    sl.registerLazySingleton<MerchantOnboardingRepository>(
+      () => MerchantOnboardingRepositoryImpl(
+        remoteDataSource: sl<MerchantOnboardingRemoteDataSource>(),
+      ),
+    );
+  }
+
+  if (!sl.isRegistered<MerchantOnboardingCubit>()) {
+    sl.registerFactory<MerchantOnboardingCubit>(
+      () => MerchantOnboardingCubit(
+        repository: sl<MerchantOnboardingRepository>(),
+        themeRepository: sl<MerchantThemeRepository>(),
+      ),
+    );
+  }
+}
+
 void setupMerchantStaffInjection({Dio? dioInstance}) {
   final dio = dioInstance ?? sl<Dio>();
 
@@ -686,6 +715,7 @@ void setupInjection({
   setupMerchantCustomersInjection(dioInstance: dioInstance);
   setupMerchantSettingsInjection(dioInstance: dioInstance);
   setupMerchantThemeInjection(dioInstance: dioInstance);
+  setupMerchantOnboardingInjection(dioInstance: dioInstance);
   setupMerchantStaffInjection(dioInstance: dioInstance);
   setupMerchantPurchasesInjection(dioInstance: dioInstance);
   setupStoreContextInjection(dioInstance: dioInstance);

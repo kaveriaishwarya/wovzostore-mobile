@@ -32,6 +32,7 @@ class MerchantDashboardScreen extends StatelessWidget {
   final VoidCallback? onReviewsTap;
   final VoidCallback? onBannersTap;
   final VoidCallback? onAppearanceTap;
+  final VoidCallback? onOnboardingTap;
 
   const MerchantDashboardScreen({
     super.key,
@@ -55,6 +56,7 @@ class MerchantDashboardScreen extends StatelessWidget {
     this.onReviewsTap,
     this.onBannersTap,
     this.onAppearanceTap,
+    this.onOnboardingTap,
   });
 
   @override
@@ -214,6 +216,7 @@ class MerchantDashboardScreen extends StatelessWidget {
                       onReviewsTap: onReviewsTap,
                       onBannersTap: onBannersTap,
                       onAppearanceTap: onAppearanceTap,
+                      onOnboardingTap: onOnboardingTap,
                     ),
                   ],
                 ),

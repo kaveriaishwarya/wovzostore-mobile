@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../bloc/store_context_cubit.dart';
 import '../bloc/store_context_state.dart';
@@ -55,8 +56,25 @@ class _StoreSelectionScreenState extends State<StoreSelectionScreen> {
             return _buildErrorState(state.message);
           } else if (state is StoreContextLoaded) {
             if (state.availableStores.isEmpty) {
-              return const Center(
-                child: Text('No stores available'),
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'No stores available',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton.icon(
+                        onPressed: () => context.push('/business/onboarding'),
+                        icon: const Icon(Icons.rocket_launch_outlined),
+                        label: const Text('Start Store Setup'),
+                      ),
+                    ],
+                  ),
+                ),
               );
             }
             return _buildStoreList(state);
